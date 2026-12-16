@@ -1,0 +1,35 @@
+{
+  "frozen_at": "2026-11-18",
+  "decided_by": "the author, 2026-11-18: freeze the Oracle prompt now, since the physician check had already read labels made with it",
+  "why": "The physician check (oracle_validation_v5_gemini38flex, P01, 32 half hours) read labels made with exactly this prompt, model and settings. Changing any of them would leave the official labels unchecked. P01 found the Oracle under-calls 'deteriorating' (kappa 0.60 3-class, 0.57 binary); that is reported, not tuned away, because tuning on the validation set would make it a development set.",
+  "prompt": {
+    "prompt_version": "icu-gold-realicu-1ab-v7",
+    "oracle_variant_env": "ICU_GOLD_ORACLE_VARIANT must be unset (v6, actions and antimicrobial are other prompts)",
+    "instructions_sha256": "0280bbdcb0fbc5cdfaad2772413ecc72c8258448ab6dce4ab6b184ca1444970f",
+    "verbatim_sections_sha256": "f97f259df092043d34a6399db31edf100ec49ee93bd06610dfda040cba864ff2",
+    "schema_sha256": "2a23b69b9b08f23256667d6b0d6fa1264dea72d7193408ce13b637d9c159467b",
+    "payload_version": "icu-gold-v2",
+    "windows_per_request": 3,
+    "upstream": "RealICU-Bench prompts/oracle_prompt.py @ 1cc3e3184b9a7a33b3de7c8d57e7404fa1e07083 (1A and 1B verbatim)"
+  },
+  "teacher": {
+    "backend": "vertex",
+    "endpoint": "global, publishers/google/models/gemini-3.8-flash (native API, streamed)",
+    "model": "gemini-3.8-flash",
+    "reasoning_effort": "high",
+    "seed": 42,
+    "service_tier": "flex preferred; standard allowed (the v5 labels used both: v01 flex, the rest standard). Every request logs the tier it got.",
+    "data_handling": "project cacheConfig disableCache=true checked before every run; request-response logging off"
+  },
+  "verified": {
+    "on": "2026-11-18",
+    "how": "current working tree rebuilds instructions, verbatim sections and schema hashes, and the chunk-1 prompt of every scored v5 patient byte for byte (v01-v08). The practice patient x01 differs only by its alias (labelled as x02 in practice_pool_gemini38flex, which matches).",
+    "test": "ICU_Gold/tests/test_oracle_freeze.py"
+  },
+  "validated_on": {
+    "set": "oracle_validation_v5_gemini38flex",
+    "physicians": "P01 done 2026-11-18 (kappa 0.60 [0.25, 0.89] 3-class, 0.57 [0.21, 0.88] binary); P02 pending",
+    "oracle_rerun_kappa_same_half_hours": "0.76 3-class, 0.80 binary"
+  },
+  "not_frozen_here": "window selection, test sample, LightGBM, agent prompt and model: they go into the protocol freeze before the test draw (planned Fri 2026-11-27)."
+}

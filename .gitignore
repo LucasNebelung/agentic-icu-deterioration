@@ -1,0 +1,39 @@
+# Nothing patient-level belongs in this repository: no MIMIC data, extracts, cohorts, feature matrices, predictions,
+# Oracle labels, agent traces or run records. The code writes them to the folders below, which stay local.
+/agent/src/raw/
+/agent/src/formatted_outputs_mimic/
+/oracle/runs/
+/oracle/RealICU-Bench/
+/lightgbm_deterioration_model/runs/
+/lightgbm_deterioration_model/features/work*/
+/lightgbm_deterioration_model/features/cohort/
+/results/output/
+/datasets/
+physionet.org/
+*.parquet
+*.arrow
+*.duckdb
+*.jsonl
+*.npy
+*.npz
+*.pkl
+*.joblib
+*.csv.gz
+
+# Secrets
+.env
+.env.*
+!.env.example
+auth.json
+.netrc
+*.pem
+
+# Environments and caches
+.venv*/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.cache/
+.vscode/
+.DS_Store

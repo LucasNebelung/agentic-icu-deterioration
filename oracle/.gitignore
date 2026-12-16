@@ -1,0 +1,14 @@
+# Local clinical inputs and derived artifacts must not enter a public code repo.
+data/
+runs/
+artifacts/
+annotations/
+*.parquet
+*.arrow
+*.duckdb
+.env
+.env.*
+!.env.example
+auth.json
+.venv/
+__pycache__/

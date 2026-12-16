@@ -1,0 +1,44 @@
+[project]
+name = "mira-mimic-iii-src"
+version = "0.1.0"
+description = "MIRA ported to MIMIC-III: MIRA's patient, MIRA_eICU's information boundary"
+readme = "../README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.0",
+    "numpy>=2.0",
+    "openai>=1.44",
+    "pandas>=2.2",
+    "pydantic>=2.11",
+    "python-dotenv>=1.1",
+    "pyarrow>=17.0",
+]
+
+[project.optional-dependencies]
+# Reading waveform *samples*. Optional on purpose: mimic_waveforms parses the
+# WFDB header itself, so record discovery and the ChartOverview availability
+# line work without it. Only MonitorTrend needs the reader.
+waveforms = ["wfdb>=4.1"]
+
+[build-system]
+requires = ["setuptools>=70", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["MimicIIIEnums", "runs"]
+py-modules = [
+    "config",
+    "llm_compat",
+    "mimic_assistants",
+    "mimic_clock",
+    "mimic_fetch",
+    "mimic_handoff",
+    "mimic_items",
+    "mimic_render",
+    "mimic_source",
+    "mimic_tool_execs",
+    "mimic_tools",
+    "mimic_waveforms",
+    "paths",
+    "routines_mimic",
+]

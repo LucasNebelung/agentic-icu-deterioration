@@ -1,0 +1,16 @@
+{
+ "checked": "2026-12-06T20:34:18",
+ "patients": 100,
+ "calls_per_window": 4,
+ "minute_block": 150,
+ "windows": 300,
+ "monitor_values": 274489,
+ "monitor_missing": 0,
+ "ventilator_rows": 3939,
+ "ventilator_not_shown": 0,
+ "temperature_rows": 1488,
+ "temperature_not_shown": 0,
+ "vasopressor_rows": 110,
+ "vasopressor_not_shown": 0,
+ "boundary_violations": 0
+}

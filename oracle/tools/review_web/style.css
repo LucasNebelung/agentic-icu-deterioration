@@ -1,0 +1,1326 @@
+:root{
+  --ink:#0f172a;--ink-2:#334155;--muted:#64748b;--faint:#94a3b8;
+  --line:#e2e8f0;--line-2:#f1f5f9;
+  --bg:#fff;--canvas:#f8fafc;--raised:#fbfcfd;
+  --accent:#0b6e99;--accent-ink:#075985;--accent-wash:#f0f9ff;--accent-line:#bae6fd;
+  --setup:#fffbeb;--setup-line:#fde68a;--setup-ink:#92400e;
+  --commit:#b42318;--commit-wash:#fef2f2;
+  --ok:#067647;--ok-wash:#ecfdf5;
+  --r:10px;--r-sm:6px;
+  --shadow:0 1px 2px rgba(15,23,42,.05);
+  --rail:26px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+/* min-height, not height: a body fixed at the viewport's height ends the sticky top bar's
+   containing block there, and the bar scrolled away after one screen (until 2026-09-24) */
+html{height:100%}
+body{min-height:100%}
+body{margin:0;background:var(--canvas);color:var(--ink);
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.sprite{display:none}
+/* The hidden attribute always wins. Class rules with a display value (.switches,
+   .switch, .ov-range, ...) otherwise override it: the developer switches were on
+   screen, inert, in every blind session until 2026-09-23. */
+[hidden]{display:none !important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+h1,h2,h3{margin:0;letter-spacing:-.01em}
+.eyebrow{margin:0 0 3px;font-size:10.5px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--faint)}
+
+/* ---- top bar ---- */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;
+  padding:9px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-mark{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;
+  background:var(--accent);color:#fff;font-weight:700;font-size:11px}
+.brand strong{display:block;font-size:13.5px;line-height:1.2}
+.brand span{font-size:11px;color:var(--muted)}
+.pick{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted)}
+.pick select{border:1px solid var(--line);border-radius:999px;padding:5px 11px;
+  background:var(--bg);font-size:12.5px;font-weight:620;color:var(--ink-2)}
+.counter{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.counter b{color:var(--accent-ink)}
+.counter .bar{display:inline-block;width:96px;height:4px;border-radius:2px;
+  background:var(--line-2);margin-left:9px;vertical-align:1px;overflow:hidden}
+.counter .bar i{display:block;height:100%;background:var(--ok)}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:11px}
+.mode-badge,.preview-badge{font-size:10.5px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;border-radius:999px;padding:2px 9px;
+  background:var(--accent-wash);color:var(--accent-ink)}
+.preview-badge{background:var(--commit-wash);color:var(--commit)}
+.text-button{border:none;background:none;color:var(--accent-ink);font-size:12.5px;
+  font-weight:620;cursor:pointer;padding:3px 2px}
+.text-button:hover{text-decoration:underline}
+
+main{max-width:1500px;margin:0 auto;padding:16px 20px 30px}
+.error{background:var(--commit-wash);color:var(--commit);border:1px solid #fecaca;
+  border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:13px;font-weight:600}
+
+/* ---- orientation brief ---- */
+.brief{background:var(--setup);border:1px solid var(--setup-line);border-radius:14px;
+  padding:18px 20px;margin-bottom:16px}
+.brief-head{display:flex;gap:18px;align-items:flex-start}
+.brief-head h2{font-size:19px;line-height:1.4;color:#78350f;font-weight:650;max-width:78ch}
+.brief-head .primary{flex:none;margin-top:2px}
+.brief-course{margin:12px 0 0;font-size:13.5px;line-height:1.7;color:#78350f;max-width:96ch}
+.brief-cols{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;margin-top:16px}
+.brief h3{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--setup-ink);margin:0 0 7px}
+.brief-cols>div>h3+*{margin-bottom:13px}
+.brief-points{margin:0;padding-left:0;list-style:none;counter-reset:tp}
+.brief-points li{position:relative;padding-left:58px;margin-bottom:9px;font-size:13px;
+  line-height:1.6;color:#78350f}
+.brief-points li b{position:absolute;left:0;top:0;font-variant-numeric:tabular-nums;
+  font-size:12px;font-weight:700;color:var(--commit)}
+.brief-list{margin:0;padding-left:17px;font-size:13px;line-height:1.65;color:#78350f}
+.brief-foot{margin:15px 0 0;padding-top:12px;border-top:1px solid var(--setup-line);
+  font-size:12px;line-height:1.6;color:#a16207;font-style:italic}
+
+/* ---- workspace ---- */
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:18px;align-items:start}
+/* Both panes scroll inside themselves. Scrolling the page instead put the
+   sticky header halfway down the document and pushed the brief and the question
+   off screen whenever the ladder jumped to the current window. */
+.timeline-pane{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);
+  padding:14px 18px 20px;min-width:0;display:flex;flex-direction:column;
+  max-height:calc(100vh - 96px)}
+.ladder-scroll{overflow:auto;margin:0 -18px -20px;padding:0 18px 20px;flex:1}
+.pane-head{flex:none;display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;
+  padding-bottom:12px;border-bottom:1px solid var(--line-2);margin-bottom:6px}
+.pane-head h2{font-size:15px}
+.pane-head p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.legend{margin-left:auto;display:flex;gap:11px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend svg{width:13px;height:13px;stroke:var(--faint);fill:none;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- the ladder ---- */
+.ladder{position:relative;padding-left:calc(var(--rail) + 14px)}
+.ladder:before{content:"";position:absolute;left:var(--rail);top:8px;bottom:8px;width:2px;
+  background:var(--line);border-radius:1px}
+.rung{position:relative;margin:0 0 2px}
+.rung>.node{position:absolute;left:calc(-1 * (var(--rail) + 14px) + var(--rail) - 8px);
+  top:7px;width:18px;height:18px;border-radius:50%;background:var(--bg);
+  border:2px solid var(--line);display:grid;place-items:center;z-index:2}
+.rung>.node svg{width:10px;height:10px;stroke:#fff;fill:none;stroke-width:3;
+  stroke-linecap:round;stroke-linejoin:round}
+/* State reads from the ring, not from a glyph: an outline circle is "not yet",
+   a filled ring is "yours to do", solid is "here", green with a tick is done. */
+.rung>.node svg{display:none}
+.rung.done>.node svg,.rung.here>.node svg{display:block}
+.rung.context>.node{width:11px;height:11px;border-width:2px;border-color:var(--line);
+  top:11px;left:calc(-1 * (var(--rail) + 14px) + var(--rail) - 5px)}
+.rung.todo>.node{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
+.rung.todo>.node svg{stroke:var(--accent)}
+.rung.done>.node{border-color:var(--ok);background:var(--ok)}
+.rung.done>.node svg{stroke:#fff}
+.rung.here>.node{border-color:var(--ink);background:var(--ink);
+  box-shadow:0 0 0 4px rgba(15,23,42,.1)}
+.rung.here>.node svg{stroke:#fff}
+
+.whead{display:flex;align-items:center;gap:10px;padding:5px 0}
+.wtime{font-size:13px;font-weight:660;font-variant-numeric:tabular-nums;color:var(--ink-2);
+  display:inline-block;min-width:88px}
+.rung.context .wtime{font-weight:500;color:var(--faint)}
+.rung.here .wtime{color:var(--ink);font-size:14px}
+.wtag{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  border-radius:999px;padding:1px 8px}
+.wtag.todo{background:var(--accent-wash);color:var(--accent-ink)}
+.wtag.done{background:var(--ok-wash);color:var(--ok)}
+.wtag.here{background:var(--ink);color:#fff}
+.wcount{margin-left:auto;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.wgo{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 11px;
+  font-size:11.5px;font-weight:640;color:var(--accent-ink);cursor:pointer}
+.wgo:hover{border-color:var(--accent);background:var(--accent-wash)}
+.rung.here{background:var(--accent-wash);border:1px solid var(--accent-line);
+  border-radius:var(--r);padding:4px 12px 10px;margin:10px 0 12px -12px}
+.rung.todo:not(.here) .whead{cursor:pointer}
+.quiet{padding:4px 0 4px;font-size:11.5px;color:var(--faint);font-style:italic}
+
+.items{display:flex;flex-direction:column;gap:1px;margin:2px 0 8px}
+.item{display:flex;gap:9px;align-items:flex-start;padding:3px 8px 3px 0;border-radius:var(--r-sm)}
+.item:hover{background:var(--canvas)}
+.item>svg{flex:none;width:15px;height:15px;margin-top:3px;stroke:var(--muted);fill:none;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.item.g-note>svg{stroke:var(--accent)}
+.item.g-drug>svg{stroke:#7c3aed}
+.item.g-airway>svg{stroke:#0891b2}
+.item.g-lab>svg{stroke:#b45309}
+.item.g-culture>svg{stroke:#be185d}
+.item.g-procedure>svg{stroke:var(--commit)}
+.item .body{flex:1;min-width:0;font-size:12.5px;line-height:1.55}
+/* Flowsheet lines: regular weight throughout - the label is grey, the reading
+   is ink. Only a drug's, procedure's or culture's name carries weight, because
+   there the name is the finding. */
+.item .nm{font-weight:400;color:var(--muted)}
+.item .val{font-variant-numeric:tabular-nums;font-weight:400;color:var(--ink)}
+.item.g-drug .nm,.item.g-procedure .nm,.item.g-culture .nm{font-weight:560;color:var(--ink-2)}
+.item .val .val{font-weight:inherit}
+.item .aside{color:var(--muted);font-size:11.5px}
+.item .aside .val{color:var(--muted)}
+.item .pair{white-space:normal}
+.item .sep{color:var(--faint)}
+.item .pl{display:inline-block;min-width:74px;margin-right:8px;font-size:10px;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+.item.cont{padding-top:0}
+.item.cont>svg{visibility:hidden}
+.item.muted .body{font-size:11.5px}
+.item.muted .val{color:var(--muted)}
+.item .u{color:var(--faint);font-size:11.5px;margin-left:2px}
+.mt{color:var(--muted)}
+.item .mt{color:var(--muted)}
+.item .at{flex:none;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;
+  margin-top:3px}
+.item .cite{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;
+  padding:1px 9px;font-size:10.5px;font-weight:660;color:var(--muted);cursor:pointer;
+  margin-top:2px;opacity:0;transition:.1s}
+.item:hover .cite,.item .cite.on{opacity:1}
+.item .cite:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-wash)}
+.item .cite.on{border-color:var(--ok);color:var(--ok);background:var(--ok-wash);opacity:1}
+.batch{border:none;background:none;color:var(--accent-ink);font-size:11.5px;font-weight:620;
+  cursor:pointer;padding:2px 0 2px 24px}
+.batch:hover{text-decoration:underline}
+.note-card{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg);
+  padding:8px 11px;margin:3px 0 5px}
+.note-card .nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px}
+.note-card .txt{font-size:12.5px;line-height:1.7;color:var(--ink-2);white-space:pre-wrap;
+  word-wrap:break-word;max-height:170px;overflow:hidden;position:relative}
+.note-card .txt.all{max-height:none}
+.redact{background:var(--line-2);color:var(--faint);border-radius:3px;padding:0 3px;font-size:11.5px}
+.badge{font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  border-radius:999px;padding:1px 7px;background:var(--line-2);color:var(--muted)}
+.badge.later{background:#f1f5f9;color:var(--faint)}
+.badge.prior{background:#eef2ff;color:#4338ca}
+.edge{display:flex;align-items:center;gap:9px;margin:9px 0;font-size:10.5px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.edge:before,.edge:after{content:"";flex:1;height:1px;background:var(--ink)}
+/* Without an explicit size an inline <use> renders at the symbol's intrinsic
+   size, which put a 120px scalpel in the middle of the ladder. */
+.turn svg{flex:none;width:14px;height:14px;stroke:var(--commit);fill:none;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.turn{display:flex;align-items:flex-start;gap:8px;margin:7px 0;padding:6px 11px;
+  background:var(--commit-wash);border-left:3px solid var(--commit);border-radius:var(--r-sm);
+  font-size:12px;font-weight:620;color:var(--commit)}
+
+/* ---- assessment ---- */
+.assessment-pane{min-width:0}
+.assess-sticky{background:var(--bg);border:1px solid var(--line);
+  border-radius:var(--r);padding:15px 17px 17px;box-shadow:var(--shadow);
+  max-height:calc(100vh - 96px);overflow:auto}
+.assessment-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:4px}
+.assessment-head h2{font-size:18px;font-variant-numeric:tabular-nums}
+.ctx{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.save-state{flex:none;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--faint);border:1px solid var(--line);
+  border-radius:999px;padding:2px 9px}
+.save-state.dirty{color:var(--setup-ink);border-color:var(--setup-line);background:var(--setup)}
+.save-state.saved{color:var(--ok);border-color:#a7f3d0;background:var(--ok-wash)}
+.question{border-top:1px solid var(--line-2);padding-top:13px;margin-top:13px}
+.question-title{display:flex;align-items:center;gap:9px}
+.question-title h3{font-size:15px}
+.number{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;
+  background:var(--accent);color:#fff;font-size:11.5px;font-weight:700;flex:none}
+.hint{margin:5px 0 10px;font-size:12px;color:var(--muted);line-height:1.55}
+fieldset{border:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+fieldset label{position:relative}
+fieldset input{position:absolute;opacity:0;width:0;height:0}
+fieldset span{display:inline-block;border:1px solid var(--line);border-radius:999px;
+  padding:7px 14px;font-size:13px;font-weight:620;color:var(--ink-2);cursor:pointer;
+  background:var(--bg)}
+fieldset span:hover{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-wash)}
+fieldset input:checked+span{border-color:var(--accent);background:var(--accent-wash);
+  color:var(--accent-ink);box-shadow:0 0 0 3px var(--accent-wash)}
+fieldset input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.cite-row{margin-top:11px}
+.cite-btn{border:1px dashed var(--line);background:var(--bg);border-radius:999px;
+  padding:5px 13px;font-size:12px;font-weight:640;color:var(--accent-ink);cursor:pointer}
+.cite-btn:hover,.cite-btn.on{border-style:solid;border-color:var(--accent);
+  background:var(--accent-wash)}
+.cite-btn.on:after{content:" · picking";color:var(--muted);font-weight:500}
+.citations{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--accent-line);
+  background:var(--accent-wash);color:var(--accent-ink);border-radius:999px;
+  padding:2px 5px 2px 9px;font-size:11.5px;font-weight:600}
+.chip button{border:none;background:none;color:inherit;cursor:pointer;font-size:13px;
+  line-height:1;padding:0 3px;opacity:.6}
+.chip button:hover{opacity:1}
+.optional-note{display:block;margin-top:11px;font-size:12px;font-weight:620;color:var(--ink-2)}
+.optional-note span{font-weight:500;color:var(--faint)}
+textarea,input[type=text]{width:100%;margin-top:5px;background:var(--bg);
+  border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;font-size:13px;
+  resize:vertical}
+textarea:focus,input[type=text]:focus{border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-wash);outline:none}
+.problem-choice{margin-bottom:11px}
+.prow{border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 11px;margin-bottom:8px;
+  background:var(--raised)}
+.prow .ph{display:flex;align-items:center;gap:8px}
+.prow .pn{font-weight:650;font-size:13px;flex:1;min-width:0}
+.prow .del{border:none;background:none;color:var(--muted);cursor:pointer;font-size:15px;
+  line-height:1;padding:0 2px}
+.prow .del:hover{color:var(--commit)}
+.suggest{position:relative;display:flex;gap:7px;align-items:flex-start}
+.suggest input{margin-top:0}
+.suggest .secondary{flex:none}
+.suggest-menu{position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:12;max-height:264px;
+  overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:0 14px 40px -14px rgba(15,23,42,.35);padding:5px}
+.suggest-menu .grp{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--faint);padding:7px 9px 3px}
+.suggest-menu button{display:block;width:100%;text-align:left;border:none;background:none;
+  padding:6px 9px;border-radius:var(--r-sm);font-size:12.5px;cursor:pointer;color:var(--ink-2)}
+.suggest-menu button:hover,.suggest-menu button.on{background:var(--accent-wash);
+  color:var(--accent-ink);font-weight:620}
+.save-bar{border-top:1px solid var(--line-2);margin-top:15px;padding-top:13px}
+#form-guidance{margin:0 0 9px;font-size:12px;color:var(--muted)}
+.primary,.secondary{border-radius:999px;font-weight:660;font-size:13px;cursor:pointer;
+  padding:9px 17px;border:1px solid transparent}
+.primary{background:var(--accent);color:#fff;box-shadow:var(--shadow)}
+.primary:hover{background:var(--accent-ink)}
+.primary[disabled]{background:var(--faint);cursor:not-allowed;box-shadow:none}
+.secondary{background:var(--bg);border-color:var(--line);color:var(--ink-2)}
+.secondary:hover{border-color:var(--accent);color:var(--accent-ink)}
+.full{width:100%}
+#saved-message{margin:9px 0 0;font-size:12px;color:var(--ok);font-weight:620}
+
+dialog{border:none;border-radius:14px;padding:0;max-width:620px;width:92%;
+  box-shadow:0 24px 70px -22px rgba(15,23,42,.5)}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+.dialog-header{display:flex;align-items:center;gap:12px;padding:15px 18px;
+  border-bottom:1px solid var(--line)}
+.dialog-header h2{font-size:16px;flex:1}
+#source-body,.help-content{padding:15px 18px;max-height:56vh;overflow:auto;font-size:13px;
+  line-height:1.7;color:var(--ink-2)}
+#source-body pre{margin:0;white-space:pre-wrap;word-wrap:break-word;font-family:inherit}
+.help-content p,.help-content ol{margin:0 0 11px}
+.dialog-footer{padding:12px 18px;border-top:1px solid var(--line);display:flex;
+  justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);
+  color:#fff;border-radius:999px;padding:9px 18px;font-size:12.5px;font-weight:620;z-index:60}
+
+/* Narrower screens keep BOTH panes. Going to one column here used to let the
+   ladder grow to its full height, which put the assessment underneath all 58
+   windows - on a laptop the question simply disappeared. The ladder gives way
+   instead: tighter rows, no legend, no duplicate record counts, and a
+   narrower question column whose domain labels sit above their buttons. */
+@media (max-width:1180px){
+  .workspace.reviewing{grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:12px}
+  .brief-cols{grid-template-columns:1fr}
+  :root{--rail:18px}
+  .timeline-pane{padding:10px 12px 14px}
+  .ladder-scroll{margin:0 -12px -14px;padding:0 12px 14px}
+  .pane-head{gap:8px;padding-bottom:8px}
+  .pane-head h2{font-size:14px}
+  .legend{display:none}
+  .whead{gap:6px;padding:3px 0;flex-wrap:wrap}
+  .wtime{font-size:12px}
+  .rung.here .wtime{font-size:13px}
+  .wcount{display:none}
+  .wgo{padding:2px 9px;font-size:11px;margin-left:auto}
+  .rung.here{padding:3px 10px 8px;margin:8px 0 10px -10px}
+  .items{margin:1px 0 6px}
+  .item{gap:7px;padding:2px 6px 2px 0;font-size:12px;line-height:1.5}
+  .item>svg{width:13px;height:13px}
+  .batch{font-size:11px}
+  .assess-sticky{padding:12px 13px 14px}
+}
+/* Phone width: now there is no room for two columns, so stack - but keep the
+   ladder in its own bounded scroll, so the question starts one screen down
+   rather than after the whole stay. */
+@media (max-width:760px){
+  .workspace,.workspace.reviewing{grid-template-columns:1fr}
+}
+@media (max-width:680px){
+  .topbar{flex-wrap:wrap;gap:9px}.top-actions{margin-left:0}
+  main{padding:12px 14px 24px}.timeline-pane{padding:12px 12px 16px}
+  :root{--rail:18px}
+}
+
+/* the stay synopsis: the treating team's own account, quoted ------------- */
+.synopsis{background:var(--raised);border:1px solid var(--line);border-radius:14px;
+  padding:20px 22px;margin-bottom:16px;box-shadow:var(--shadow)}
+.syn-head{display:flex;gap:18px;align-items:flex-start}
+.syn-head h2{font-size:18px;line-height:1.45;font-weight:650;max-width:80ch;color:var(--ink)}
+.syn-head .primary{flex:none;margin-top:2px}
+.syn-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:14px 26px;margin-top:15px;align-items:start}
+/* The course is the only section that is a paragraph rather than a phrase, so
+   it gets two columns' worth and the others keep their natural width. */
+.syn-body .sec-course{grid-column:span 2}
+@media (max-width:1100px){.syn-body .sec-course{grid-column:auto}}
+.syn-sec h3{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 5px}
+.syn-sec p{margin:0;font-size:13px;line-height:1.7;color:var(--ink-2);max-width:92ch}
+.syn-quiet{color:var(--muted);font-style:italic}
+.syn-course{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.8;color:var(--ink-2)}
+.syn-course b{display:inline-block;min-width:66px;font-variant-numeric:tabular-nums;
+  color:var(--commit)}
+.syn-source{margin:14px 0 0;padding-top:11px;border-top:1px solid var(--line);
+  font-size:11.5px;line-height:1.6;color:var(--muted)}
+
+/* the strip: the whole stay, and where this half hour sits in it --------- */
+.strip{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);
+  padding:11px 16px 8px;margin-bottom:14px;box-shadow:var(--shadow)}
+.strip-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.strip-now{font-size:12.5px;color:var(--ink-2)}
+.strip-now b{color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.strip-legend{margin-left:auto;font-size:11px;color:var(--muted)}
+.strip-rail{position:relative;height:22px;background:var(--line-2);
+  border-radius:5px;overflow:visible}
+.strip-rail .sw{position:absolute;top:0;height:22px;border:none;padding:0;background:none;
+  border-right:1px solid var(--bg)}
+.strip-rail .sw.ctx{background:var(--line-2)}
+.strip-rail .sw.todo{background:var(--accent-line);cursor:pointer}
+.strip-rail .sw.done{background:#a7f3d0;cursor:pointer}
+.strip-rail .sw.here{background:var(--accent);cursor:default}
+.strip-rail .sw.todo:hover,.strip-rail .sw.done:hover{filter:brightness(.92)}
+.strip-rail .tick{position:absolute;top:0;width:1px;height:6px;background:var(--faint)}
+.strip-rail .cursor{position:absolute;top:-4px;width:2px;height:30px;background:var(--ink);
+  pointer-events:none}
+.strip-axis{position:relative;height:15px;margin-top:2px}
+.wtag.later{background:var(--line-2);color:var(--faint)}
+.sit-step.open{cursor:pointer}
+.sit-step.open:hover{border-color:var(--accent);background:var(--accent-wash)}
+/* turning points: a coloured tick on the rail, its name in a lane below the axis */
+.strip{--k-airway:#2563eb;--k-circulation:#c2410c;--k-imaging:#7c3aed;
+  --k-procedure:#0f766e;--k-care:#334155}
+.strip-rail .ms-tick{position:absolute;top:-3px;width:3px;height:28px;margin-left:-1px;
+  border-radius:2px;background:var(--k);box-shadow:0 0 0 1px var(--bg)}
+.strip-rail .ms-tick.later,.strip-events .ms.later{opacity:.55}
+.k-airway{--k:var(--k-airway)}.k-circulation{--k:var(--k-circulation)}
+.k-imaging{--k:var(--k-imaging)}.k-procedure{--k:var(--k-procedure)}.k-care{--k:var(--k-care)}
+.strip-events{position:relative;margin-top:3px}
+.strip-events .ms{position:absolute;display:flex;align-items:center;gap:4px;height:17px;
+  padding:0 5px 0 0;border:none;background:none;font-size:10.5px;font-weight:600;
+  color:var(--k);white-space:nowrap;cursor:pointer;line-height:1}
+.strip-events .ms i{width:7px;height:7px;border-radius:50%;background:var(--k);
+  margin-left:-3px;flex:none}
+.strip-events .ms.flip{flex-direction:row-reverse;padding:0 0 0 5px}
+.strip-events .ms.flip i{margin:0 -3px 0 0}
+.strip-events .ms:hover{text-decoration:underline}
+.strip-axis span{position:absolute;transform:translateX(-50%);font-size:10px;
+  color:var(--faint);font-variant-numeric:tabular-nums}
+/* midnights: the date above the rail, a dashed line through it (2026-10-19) */
+.strip-days{position:relative;height:14px;margin-bottom:3px}
+.strip-days[hidden]{display:none}
+.strip-days .day{position:absolute;top:0;padding-left:4px;border-left:1px dashed var(--muted);
+  font-size:10.5px;font-weight:600;line-height:14px;color:var(--ink-2);white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.strip-days .day.first{border-left:none;padding-left:0}
+.strip-rail .midnight{position:absolute;top:-3px;height:28px;border-left:1px dashed var(--muted);
+  pointer-events:none}
+/* The strip stays on screen under the top bar while the stay scrolls past
+   (2026-10-19). Not on a phone or a short screen, where it would take a
+   third of the view; --strip-h (app.js) keeps scrolled-to rows below it. */
+@media (min-width:761px) and (min-height:620px){
+  .strip{position:sticky;top:var(--topbar-h,64px);z-index:20}
+}
+
+/* the overall direction: three options, no escape ------------------------- */
+.dlabel{font-size:12.5px;color:var(--ink-2)}
+.dopts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.dopt{position:relative;text-align:center;font-size:11px;padding:6px 2px;border-radius:7px;
+  border:1px solid var(--line);cursor:pointer;color:var(--muted);background:var(--bg)}
+.dopt input{position:absolute;opacity:0;width:0;height:0}
+.dopt:hover{border-color:var(--faint)}
+.dopt.on{font-weight:700;border-width:1.5px}
+.dopt.on.is-improving{background:var(--ok-wash);border-color:var(--ok);color:var(--ok)}
+.dopt.on.is-stable{background:var(--line-2);border-color:var(--ink-2);color:var(--ink)}
+.dopt.on.is-deteriorating{background:var(--commit-wash);border-color:var(--commit);
+  color:var(--commit)}
+.dopt.on.is-insufficient_data{background:var(--line-2);border-color:var(--faint);
+  color:var(--muted)}
+.drat{border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:5px 8px;font:inherit;font-size:11.5px;color:var(--ink-2);width:100%}
+.drat:placeholder-shown{border-style:dashed;color:var(--muted)}
+
+/* what the model said: reasoning first, evidence folded ------------------ */
+.ai-panel{margin:0 0 16px;padding:12px 14px;border:1px solid var(--accent-line);
+  border-radius:var(--r);background:var(--accent-wash)}
+.ai-panel-head{margin:0 0 9px;font-size:10.5px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--accent-ink)}
+.ai-panel-head span{display:block;margin-top:2px;font-weight:500;letter-spacing:0;
+  text-transform:none;font-size:11px;color:var(--muted)}
+.ai-domain-list{margin:0;padding:0;list-style:none}
+.ai-domain-list li{padding:6px 0;border-top:1px solid var(--accent-line)}
+.ai-domain-list li:first-child{border-top:none}
+.dhead{display:flex;align-items:center;gap:8px}
+.ai-domain-list .dom{font-size:12px;font-weight:650;color:var(--ink-2);min-width:112px}
+.dnote{font-size:10.5px;color:var(--faint);font-style:italic}
+.why{margin:3px 0 0;font-size:11.5px;line-height:1.6;color:var(--ink-2);max-width:82ch}
+.dom-chip{justify-self:start;font-size:10.5px;font-weight:700;letter-spacing:.03em;
+  padding:2px 8px;border-radius:999px;white-space:nowrap}
+.dom-chip.is-deteriorating{background:var(--commit-wash);color:var(--commit)}
+.dom-chip.is-improving{background:var(--ok-wash);color:var(--ok)}
+.dom-chip.is-stable{background:#e2e8f0;color:var(--ink-2)}
+.dom-chip.is-insufficient_data{background:var(--line-2);color:var(--faint)}
+.ai-sub{margin:11px 0 6px;padding-top:9px;border-top:1px solid var(--accent-line);
+  font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--accent-ink)}
+.ai-prob{margin-bottom:9px}
+.ai-prob-head{display:flex;align-items:baseline;gap:8px}
+.ai-prob-name{font-size:13.5px;font-weight:650;color:var(--ink)}
+.ai-prob-change{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--accent-ink);background:var(--bg);border:1px solid var(--accent-line);
+  border-radius:999px;padding:1px 7px}
+.ai-prob-why{margin:3px 0 4px;font-size:12.5px;line-height:1.65;color:var(--ink-2);
+  max-width:86ch}
+.ai-none{margin:0;font-size:12px;color:var(--muted);font-style:italic}
+.ai-overall{margin-top:10px;padding-top:9px;border-top:1px solid var(--accent-line);
+  opacity:.72}
+
+/* the evidence fold ------------------------------------------------------ */
+.ev-toggle{border:none;background:none;padding:0;font:inherit;font-size:11px;
+  color:var(--accent-ink);cursor:pointer;text-decoration:underline;
+  text-decoration-style:dotted;text-underline-offset:3px}
+.ev-toggle.on{text-decoration-style:solid}
+.ev-list{margin:6px 0 0;padding:7px 9px;list-style:none;background:var(--bg);
+  border:1px solid var(--accent-line);border-radius:var(--r-sm)}
+.ev{display:grid;grid-template-columns:52px minmax(0,auto) minmax(0,1fr) auto;
+  gap:4px 8px;align-items:baseline;padding:4px 0;border-top:1px dashed var(--line);
+  font-size:11.5px}
+.ev:first-child{border-top:none}
+.ev-when{color:var(--faint);font-variant-numeric:tabular-nums}
+.ev-what{color:var(--ink-2)}
+.ev-val{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
+.ev-tag{font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--setup-ink);background:var(--setup);border-radius:999px;padding:1px 6px}
+.ev-text{grid-column:2/-1;color:var(--muted);line-height:1.6}
+.ev-goto{justify-self:end;border:none;background:none;padding:0;font:inherit;
+  font-size:10.5px;color:var(--accent-ink);cursor:pointer}
+.ev-goto:hover{text-decoration:underline}
+.ev.missing{color:var(--commit)}
+.item.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:var(--setup)}100%{background:transparent}}
+
+/* ---- developer view -------------------------------------------------------
+   Deliberately not part of the review surface. It is a separate dialog, it is
+   marked, and opening it is recorded on the saved review: a clinician who has
+   read the agent's answer is no longer giving an independent one, and the
+   analysis has to be able to tell which reviews those were. */
+.dev-button{color:var(--setup-ink);font-weight:700}
+.dev-dialog{max-width:940px;width:96%;max-height:88vh}
+.dev-dialog[open]{display:flex;flex-direction:column}
+.dev-content{overflow:auto;padding:0 18px 18px}
+.dev-warn{margin:12px 0 16px;padding:9px 12px;border:1px solid var(--setup-line);
+  background:var(--setup);color:var(--setup-ink);border-radius:var(--r-sm);
+  font-size:12px;line-height:1.5}
+.dev-none{margin:18px 0;color:var(--muted);font-size:13px}
+.dev-h{margin:18px 0 8px;font-size:10.5px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--faint)}
+.dev-verdict{width:100%;border-collapse:collapse}
+.dev-verdict th{text-align:left;padding:0 10px 6px 0;font-size:10.5px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.dev-verdict td{padding:7px 10px 7px 0;border-top:1px solid var(--line);
+  vertical-align:top;font-size:12.5px}
+.dev-verdict td.dom{font-weight:650;color:var(--ink-2);white-space:nowrap}
+.dev-verdict tr.overall td{font-weight:700;border-top:2px solid var(--line)}
+.dev-verdict .why{display:block;margin-top:3px;color:var(--muted);font-size:11.5px}
+.dev-diff{font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--commit)}
+.dev-same{font-size:10.5px;color:var(--faint)}
+.dev-read{display:grid;grid-template-columns:150px 1fr;gap:7px 16px;margin:2px 0 4px;
+  font-size:12.5px}
+.dev-read dt{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--faint);margin:0}
+.dev-read dd{margin:0;color:var(--ink-2)}
+.dev-facts{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.dev-fact{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11.5px;
+  color:var(--ink-2);background:var(--raised)}
+.dev-fact b{font-variant-numeric:tabular-nums}
+.dev-fact.bad{border-color:var(--commit);color:var(--commit);background:var(--commit-wash)}
+.dev-fact.ok{border-color:#a7f3d0;color:var(--ok);background:var(--ok-wash)}
+.dev-steps{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.dev-step{position:relative;padding:0 0 14px 16px}
+.dev-step::before{content:"";position:absolute;left:-4px;top:7px;width:7px;height:7px;
+  border-radius:50%;background:var(--line)}
+.dev-step.is-agent::before{background:var(--accent)}
+.dev-step.is-person::before{background:var(--setup-ink)}
+.dev-role{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--faint);display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.dev-role .tool{color:var(--accent-ink)}
+.dev-role .n{color:var(--line)}
+.dev-said{margin:4px 0 0;font-size:12.5px;color:var(--ink-2)}
+.dev-said.quote{font-style:italic;color:var(--ink)}
+.dev-step details{margin:4px 0 0}
+.dev-step summary{cursor:pointer;font-size:11.5px;color:var(--muted)}
+.dev-step summary:hover{color:var(--accent-ink)}
+.dev-pre{margin:5px 0 0;padding:8px 10px;background:var(--canvas);border:1px solid var(--line);
+  border-radius:var(--r-sm);max-height:340px;overflow:auto}
+.dev-pre pre{margin:0;font:11.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;
+  white-space:pre-wrap;word-wrap:break-word;color:var(--ink-2)}
+@media (max-width:720px){
+  .dev-read{grid-template-columns:1fr;gap:2px 0}
+  .dev-read dd{margin-bottom:8px}
+  .dev-verdict{display:block;overflow-x:auto}
+}
+
+/* ---- developer switches ---------------------------------------------------
+   A real switch, not a checkbox: two states, one tap, and the state is legible
+   from across the room - which matters because what the switch reveals decides
+   whether the review in progress still counts as independent. */
+.switches{display:flex;align-items:center;gap:14px;padding-left:14px;
+  border-left:1px solid var(--line)}
+.switch{display:inline-flex;align-items:center;gap:8px;border:none;background:none;
+  padding:3px 0;cursor:pointer;font-size:12px;font-weight:620;color:var(--muted)}
+.switch .track{position:relative;width:34px;height:20px;border-radius:999px;
+  background:#cbd5e1;flex:none}
+.switch .knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.25)}
+.switch.on .track{background:var(--accent)}
+.switch.on .knob{transform:translateX(14px)}
+.switch.on{color:var(--ink)}
+#sw-agent.on .track{background:var(--setup-ink)}
+#sw-phys.on .track{background:#0f766e}
+.switch:disabled{cursor:not-allowed;opacity:.75}
+.switch:hover:not(:disabled) .switch-label{color:var(--ink)}
+
+
+/* the agent's verdict, beside the Oracle's panel */
+.agent-panel{margin:0 0 16px;padding:12px 14px;border:1px dashed var(--setup-line);
+  background:var(--setup);border-radius:var(--r)}
+.agent-head{margin:0 0 9px;font-size:10.5px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--setup-ink)}
+.agent-head span{display:block;margin-top:2px;font-weight:500;letter-spacing:0;
+  text-transform:none;color:var(--muted);font-size:11.5px}
+.agent-facts{margin:10px 0 8px;font-size:11.5px;color:var(--muted)}
+.agent-open{font-size:12px}
+.agent-panel .ai-overall{margin-top:8px}
+
+/* developer, Oracle check: the physicians' answers for this half hour */
+.phys-panel{margin:0 0 16px;padding:12px 14px;border:1px solid #99d5cc;background:#effaf8;border-radius:var(--r)}
+.phys-panel .phys-head{color:#0f766e}
+.phys-panel .phys-head span{display:flex;align-items:center;gap:6px}
+.phys-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.phys-list .dhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.phys-why{margin:4px 0 0;font-size:12.5px;font-style:italic;color:var(--ink)}
+
+@media (max-width:900px){
+  .switches{border-left:none;padding-left:0}
+}
+
+/* The top bar now carries two switches as well as the badges and links. None
+   of its controls may wrap internally - a two-line "How to / review" read as
+   two buttons - and the brand keeps its width instead of being squeezed. */
+.brand{flex:none}
+.brand span,.text-button,.switch,.mode-badge,.preview-badge{white-space:nowrap}
+.top-actions{flex-wrap:wrap;justify-content:flex-end;row-gap:6px}
+
+/* Animate a switch only once the page has settled. Restoring the remembered
+   state on load would otherwise slide both knobs on every window change, and a
+   capture taken mid-slide shows a switch that is on as if it were off. */
+.settled .switch .track{transition:background .15s}
+.settled .switch .knob{transition:transform .15s}
+
+/* ---- ML vitals model ------------------------------------------------------ */
+#sw-ml.on .track{background:#4f46e5}
+.ml-panel{margin:0 0 16px;padding:12px 14px;border:1px solid #c7d2fe;background:#eef2ff;
+  border-radius:var(--r)}
+.ml-head{color:#3730a3}
+.ml-probs{display:flex;height:7px;border-radius:4px;overflow:hidden;margin:6px 0 3px;
+  background:var(--line-2)}
+.ml-probs .seg{display:block;min-width:0;flex:0 1 0}
+.ml-probs .det{background:var(--commit)}
+.ml-probs .stable{background:#cbd5e1}
+.ml-probs .imp{background:var(--ok)}
+.ml-nums{margin:0;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ml-nums .d{color:var(--commit);font-weight:650}
+.ml-nums .i{color:var(--ok);font-weight:650}
+.ml-skill{display:block;font-size:10.5px;color:var(--faint);margin-top:1px}
+.mlbars{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.mlbars .b{display:inline-flex;align-items:flex-end;width:5px;height:12px;
+  border-radius:1px;background:rgba(55,48,163,.16)}
+.mlbars .b i{display:block;width:100%;background:currentColor;border-radius:1px}
+.mlbars .b.none{background:repeating-linear-gradient(0deg,rgba(55,48,163,.16) 0 2px,
+  transparent 2px 4px)}
+.batch.flush{padding-left:0}
+
+/* ---- the label definitions, in "How to review" ---------------------------- */
+dialog.help-wide{max-width:760px}
+.help-content{max-height:75vh;overflow:auto}
+.help-defs{margin:10px 0}
+.help-src{font-size:11.5px;color:var(--muted);margin:4px 0 10px}
+.help-dl{display:grid;grid-template-columns:170px 1fr;gap:4px 14px;margin:8px 0 12px;
+  font-size:12.5px}
+.help-dl dt{font-weight:650;color:var(--ink-2)}
+.help-dl dt span{font-weight:500;color:var(--faint);font-size:11px}
+.help-dl dd{margin:0;color:var(--ink-2)}
+.help-nuance{font-size:12.5px}
+.help-pre{white-space:pre-wrap;font:11.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;
+  background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px}
+@media (max-width:620px){.help-dl{grid-template-columns:1fr;gap:0}.help-dl dd{margin-bottom:6px}}
+
+.dev-problems{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 20px}
+.dev-sub{margin:0 0 4px;font-size:10.5px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted)}
+
+/* the patient picker carries run, prompt and diagnosis: cap its width so the
+   selected option cannot push the top bar apart */
+.pick select{max-width:24rem;text-overflow:ellipsis}
+.pick select optgroup{font-weight:700;color:var(--ink-2)}
+.pick select option{font-weight:500}
+
+/* the ML model's reasons */
+.ml-why{margin:4px 0 2px}
+.ml-why summary{font-size:11px;color:#3730a3;cursor:pointer}
+.ml-why ul{list-style:none;margin:5px 0 3px;padding:0;display:grid;gap:3px}
+.ml-why li{display:grid;grid-template-columns:52px minmax(0,auto) minmax(0,1fr);gap:6px;
+  align-items:center;font-size:11px}
+.why-bar{display:block;height:6px;background:rgba(55,48,163,.08);border-radius:3px;overflow:hidden}
+.why-bar i{display:block;height:100%;border-radius:3px}
+.ml-why li.to-det .why-bar i{background:var(--commit)}
+.ml-why li.to-stable .why-bar i{background:var(--ok)}
+.ml-why li.to-det .why-sig{color:var(--commit);font-weight:650}
+.ml-why li.to-stable .why-sig{color:var(--ok);font-weight:650}
+.why-feat{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.why-note{margin:2px 0 0;font-size:10.5px;color:var(--faint)}
+
+/* Both scroll boxes are the positioning context for what they hold. Without it
+   an absolutely positioned child (the visually hidden fieldset legend in the
+   problem form) was placed against <body> at its spot deep in the scrolled
+   content, and stretched the page ~2,400 px below the panes - the blank area
+   under "the two windows" (found 2026-09-22 by measuring docH = legend bottom). */
+.ladder-scroll,.assess-sticky{position:relative}
+
+/* ---- one scroll: the page ------------------------------------------------
+   The timeline is the page's own content, not a box inside it, and the
+   assessment appears beside it only when a half hour is chosen for review
+   (2026-09-22: two scroll boxes hid how the workflow is meant to go).
+   The panel sticks under the top bar while the stay scrolls past; it scrolls
+   on its own only when its content is taller than the screen, which happens
+   with the developer switches on. */
+.workspace{grid-template-columns:minmax(0,1fr)}
+.workspace.reviewing{grid-template-columns:minmax(0,1fr) 470px}
+.timeline-pane{max-height:none}
+.ladder-scroll{overflow:visible;margin:0;padding:0}
+/* Anchored beside its half hour (margin-top set by anchorPanel), not pinned to
+   the screen, and never a scroll box of its own: the page is the only scroll. */
+.assess-sticky{position:relative;top:auto;max-height:none;overflow:visible}
+.rung{scroll-margin-top:calc(var(--topbar-h,64px) + var(--strip-h,0px) + 12px)}
+.assessment-pane{scroll-margin-top:calc(var(--topbar-h,64px) + var(--strip-h,0px) + 8px)}
+.ref-divider{margin:22px 0 12px;padding-top:14px;border-top:1px dashed var(--line);
+  font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.ref-divider[hidden]{display:none}
+.assessment-pane[hidden],.how-to[hidden],.question[hidden]{display:none}
+.single .question-title .number{display:none}
+.how-to{margin:6px 0 0;font-size:12.5px;color:var(--accent-ink)}
+.close-review{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--muted);
+  width:28px;height:28px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}
+.close-review:hover{color:var(--ink);border-color:var(--faint)}
+.wgo.quiet{color:var(--muted);border-style:dashed}
+@media (max-width:760px){
+  .assess-sticky{position:relative;top:auto;max-height:none;overflow:visible}
+}
+/* A sticky child can only travel inside its parent. With align-items:start the
+   assessment cell was exactly as tall as the panel, so the panel scrolled away
+   with the page; stretched to the timeline's height, it stays in view. */
+.workspace.reviewing .assessment-pane{align-self:stretch}
+
+/* ---- one colour per source ------------------------------------------------
+   Oracle = the accent blue, agent = amber, ML model = indigo - the switch, the
+   panel and the ladder chip of each use the same hue, so a colour on the page
+   always means the same source. */
+:root{--agent:#b45309;--agent-solid:#f59e0b;--agent-wash:#fffbeb;--agent-line:#fcd34d}
+#sw-agent.on .track{background:var(--agent-solid)}
+.agent-panel{border-color:var(--agent-line);background:var(--agent-wash)}
+.agent-head{color:var(--agent)}
+.dev-step.is-agent::before{background:var(--agent-solid)}
+
+/* ---- one overall direction (RealICU's physician question) ---------------- */
+.direction-choice{display:grid;gap:8px}
+.direction-choice .dopts{grid-template-columns:repeat(3,1fr)}
+.direction-choice .dopt{font-size:12.5px;padding:9px 4px}
+.ai-overall-first{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px}
+.ai-overall-first .dom{font-weight:700}
+.help-steps{margin:0 0 14px;padding-left:20px;display:grid;gap:6px;font-size:13.5px}
+.help-h{margin:14px 0 6px;font-size:13px}
+.help-notes{margin:4px 0 10px;padding-left:18px;display:grid;gap:4px;font-size:12.5px;
+  color:var(--ink-2)}
+
+/* ---- physician validation (--validation) ----
+   Step 1 is the ordinary form. Step 2 puts the locked first answer and the
+   agent's assessment above the second question, in the order they are read. */
+.val-panel{margin:0 0 14px}
+.val-mine{margin:0 0 12px;padding:9px 12px;border:1px solid var(--line);
+  border-radius:var(--r);background:var(--raised)}
+.val-mine .dhead{flex-wrap:wrap}
+.val-mine .why{margin:0}
+.val-agent .val-read{grid-template-columns:130px 1fr;margin:8px 0 6px;font-size:12px;
+  line-height:1.55}
+.val-systems{margin:8px 0 0;font-size:12px}
+.val-systems summary{cursor:pointer;font-weight:620;color:var(--setup-ink)}
+.val-systems[open] summary{margin-bottom:4px}
+.val-agent .agent-open{margin-top:10px}
+.val-done{max-width:640px;margin:48px auto;padding:22px 24px;background:var(--bg);
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.val-done h2{font-size:19px;margin-bottom:8px}
+.val-done p{color:var(--ink-2)}
+@media (max-width:760px){
+  .val-agent .val-read{grid-template-columns:1fr;gap:2px 0}
+}
+
+/* Latest-only, beside the patient picker (developer). */
+.switch.latest{flex:none}
+
+/* ---- Vitals & labs overview ---- */
+dialog.overview-dialog{max-width:1500px;width:96%;max-height:92vh;display:none;flex-direction:column}
+dialog.overview-dialog[open]{display:flex}
+.ov-head{flex-wrap:wrap;row-gap:8px}
+.ov-head h2{flex:0 1 auto;margin-right:6px}
+.ov-tabs,.ov-range{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;
+  background:var(--canvas)}
+.ov-range{margin-left:auto}
+.ov-tabs button,.ov-range button{border:none;background:none;border-radius:999px;padding:3px 13px;
+  font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.ov-tabs button.on,.ov-range button.on{background:var(--bg);color:var(--accent-ink);
+  box-shadow:0 1px 2px rgba(15,23,42,.12)}
+.ov-head .close-dialog{margin-left:6px}
+.ov-range[hidden]{display:none}
+.ov-range[hidden]+.close-dialog{margin-left:auto}
+.ov-sub{margin:0;padding:8px 18px 0;font-size:12px;color:var(--muted)}
+.ov-body{padding:10px 18px 16px;overflow:auto;min-height:0}
+.ov-none{color:var(--muted);font-style:italic;font-size:13px}
+
+/* the monitor: the human eval GUI's tiles, colours by class (the CSP drops style="") */
+.mon{background:#0b1117;border:1px solid #16202c;border-radius:12px;padding:12px;color:#c9d4e0}
+.mon .mhd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:11px;
+  letter-spacing:.06em;text-transform:uppercase;color:#7d8b9c;margin:0 2px 10px}
+.mon .lg{margin-left:auto;display:flex;gap:14px;text-transform:none;letter-spacing:0;font-size:11.5px}
+.mon .lg i{display:inline-block;background:#c9d4e0;margin-right:6px}
+.mon .lg i.dot{width:7px;height:7px;border-radius:50%;vertical-align:1px}
+.mon .lg i.hz{width:14px;height:9px;border-radius:2px;background:#233042;vertical-align:0}
+.mon .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
+.mon .tile{background:#111a24;border:1px solid #1b2634;border-radius:9px;padding:10px 12px 8px;min-width:0}
+.mon .tile .tt{display:flex;align-items:baseline;gap:8px}
+.mon .tile .pl{font-size:12px;font-weight:700;letter-spacing:.04em}
+.mon .tile .pu{font-size:11px;color:#7d8b9c}
+.mon .tile .when{margin-left:auto;font-size:10.5px;color:#6b7a8c;font-variant-numeric:tabular-nums}
+.mon .tile .big{font-size:34px;font-weight:600;line-height:1.12;margin:4px 0 1px;letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums}
+.mon .tile .big small{font-size:18px;font-weight:500;opacity:.85;margin-left:5px}
+.mon .tile .st{font-size:11.5px;color:#8594a6;min-height:17px}
+.mon .tile .src{font-size:10.5px;color:#6b7a8c;margin-top:2px}
+.mon .c-hr .pl,.mon .c-hr .big{color:#00e676}
+.mon .c-spo2 .pl,.mon .c-spo2 .big{color:#00e5ff}
+.mon .c-abp .pl,.mon .c-abp .big{color:#ff5252}
+.mon .c-nbp .pl,.mon .c-nbp .big{color:#ff80ab}
+.mon .c-rr .pl,.mon .c-rr .big{color:#ffea00}
+.mon .c-temp .pl,.mon .c-temp .big{color:#eceff1}
+.mon .c-cvp .pl,.mon .c-cvp .big{color:#448aff}
+.mon .c-glu .pl,.mon .c-glu .big{color:#ffab40}
+.mon .c-icp .pl,.mon .c-icp .big{color:#e040fb}
+.mon .c-cpp .pl,.mon .c-cpp .big{color:#b388ff}
+.mon .spark{position:relative;height:104px;margin-top:6px}
+.mon .spark svg{display:block;overflow:visible}
+.mon .spark .gl{stroke:#1d2835;stroke-width:1}
+.mon .spark .t0{stroke:#3a4a5d;stroke-width:1}
+.mon .spark text{font-size:9.5px;fill:#6b7a8c}
+.mon .spark .hind{fill:#1a2432}
+.mon .spark .win{fill:#38bdf8;fill-opacity:.16}
+.mon .spark .cut{stroke:#9fb0c3;stroke-width:1;stroke-dasharray:3 3}
+.mon .spark text.cut-l{fill:#9fb0c3}
+.mon .spark .xh{stroke:#9fb0c3;stroke-width:1;opacity:.55}
+.mon .spark .tip{position:absolute;top:-2px;background:#1b2634;border:1px solid #2a3949;border-radius:6px;
+  padding:4px 8px;font-size:11px;line-height:1.45;color:#dce5ee;white-space:nowrap;pointer-events:none;
+  z-index:3;font-variant-numeric:tabular-nums}
+.mon .spark .tip b{font-weight:650;color:#fff}
+.mon .spark .tip i{font-style:normal;opacity:.6}
+.mon .spark .nodata{font-size:11px;color:#56657a;padding-top:36px}
+.mon .others{margin-top:10px;display:flex;flex-wrap:wrap;gap:5px 18px;font-size:12px;color:#aebccb;padding:0 4px}
+.mon .others b{color:#dce5ee;font-weight:600}
+.mon .others i{font-style:normal;color:#6b7a8c;font-size:11px}
+.mon .note{font-size:11.5px;color:#7d8b9c;margin:10px 4px 2px}
+
+/* orders: the agent's Background/CurrentTherapy orders, grouped (2026-10-16) */
+.ord-wrap{overflow:auto;max-height:calc(92vh - 170px);padding:4px 6px;font-size:12.5px}
+.ord-h{margin:14px 0 6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--accent-ink)}
+.ord-group{margin:0 0 8px}
+.ord-g{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:2px}
+.ord-group ul{margin:0;padding-left:18px}
+.ord-group li{margin:1px 0;color:var(--ink)}
+.ord-r{color:var(--muted);font-size:11.5px}
+.ord-d{color:var(--faint);font-size:11px;margin-left:4px}
+.ord-note{margin:4px 0 8px;color:var(--muted);font-size:12px}
+
+/* labs: a cumulative report - analytes down, draw times across */
+.lab-wrap{overflow:auto;max-height:calc(92vh - 170px);border:1px solid var(--line);border-radius:var(--r);
+  background:var(--bg)}
+.lab-table{border-collapse:separate;border-spacing:0;font-size:12px;font-variant-numeric:tabular-nums}
+.lab-table th,.lab-table td{padding:3px 9px;border-bottom:1px solid var(--line-2);white-space:nowrap;
+  text-align:right;font-weight:400}
+.lab-table thead th{position:sticky;top:0;z-index:2;background:var(--canvas);color:var(--muted);
+  font-size:11px;font-weight:600;border-bottom:1px solid var(--line)}
+.lab-table .an{position:sticky;left:0;z-index:1;background:var(--bg);text-align:left;color:var(--ink-2);
+  width:210px;min-width:210px;max-width:210px;overflow:hidden;text-overflow:ellipsis}
+.lab-table .rf{position:sticky;left:210px;z-index:1;background:var(--bg);color:var(--faint);
+  font-size:11px;border-right:1px solid var(--line);min-width:88px}
+.lab-table thead .an,.lab-table thead .rf{z-index:3;background:var(--canvas)}
+.lab-table .an .u{color:var(--faint);font-size:10.5px;margin-left:4px}
+.lab-table tr.lab-panel th{position:sticky;left:0;z-index:1;text-align:left;background:var(--line-2);
+  color:var(--accent-ink);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding-top:6px}
+.lab-table tr.lab-panel td{background:var(--line-2)}
+.lab-table td.c{color:var(--ink);cursor:pointer}
+.lab-table td.c:empty{cursor:default}
+.lab-table td.c:not(:empty):hover{background:var(--accent-wash)}
+.lab-table td.hi{color:var(--commit);font-weight:600}
+.lab-table td.lo{color:#1d4ed8;font-weight:600}
+.lab-table td.ab{color:var(--setup-ink);font-weight:600}
+/* a blood gas's specimen (icu_gold.lab_display): quiet when arterial, set off when not */
+.lab-table td.spec{color:var(--muted);font-size:11.5px}
+.lab-table td.spec-ven{color:#0e7490;font-weight:650}
+.lab-table .hind{background:#e9edf2;color:#7b8798}
+.lab-table td.at-edge{box-shadow:inset -2px 0 0 var(--accent)}
+.lab-table td.hind.hi{color:#c9605a}
+.lab-table td.hind.lo{color:#5a7bd0}
+.lab-table thead th.now{color:var(--accent-ink);background:var(--accent-wash)}
+.lab-table thead th.at-edge{box-shadow:inset -2px 0 0 var(--accent)}
+.ov-foot{margin:9px 2px 0;font-size:11.5px;color:var(--muted)}
+
+/* "View all vitals" / "View all labs", beside the clock of a timeline line */
+.item .ov-jump{flex:none;margin-top:1px;border:1px solid var(--line);background:var(--bg);
+  border-radius:999px;padding:0 9px;font-size:10.5px;font-weight:620;color:var(--muted);
+  cursor:pointer;white-space:nowrap;line-height:18px}
+.item:hover .ov-jump{border-color:var(--accent-line);color:var(--accent-ink)}
+.item .ov-jump:hover{border-color:var(--accent);background:var(--accent-wash)}
+.mon .spark .focus{stroke:#38bdf8;stroke-width:1.5}
+.mon .lg i.fc{width:2px;height:11px;background:#38bdf8;vertical-align:-1px}
+.lab-table thead th.focus{background:#fef3c7;color:var(--setup-ink)}
+.lab-table td.focus{background:#fffbeb}
+.lab-table td.focus.hind{background:#f3ecd6}
+
+/* --study: the screen that opens each part of the sitting */
+dialog.part-dialog{max-width:520px}
+.part-body{padding:22px 24px 20px;display:grid;gap:10px}
+.part-body h2{font-size:20px}
+.part-body p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+.part-body .part-note{font-size:12px;color:var(--muted)}
+.part-body .primary{justify-self:start;margin-top:6px}
+
+/* validation: the patient, above everything */
+.admission{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px;background:var(--bg);
+  border:1px solid var(--line);border-radius:14px;padding:14px 20px;margin-bottom:14px}
+.admission .adm-who h2{font-size:20px;font-weight:650;line-height:1.25}
+.admission .adm-who h2 span{color:var(--muted);font-weight:500}
+.admission .adm-facts{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0}
+.admission .adm-facts div{display:grid;gap:1px}
+.admission dt{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.admission dd{margin:0;font-size:14px;color:var(--ink);font-weight:560}
+.admission .adm-src{flex-basis:100%;margin:0;font-size:11px;color:var(--faint)}
+
+/* --study: the sitting as a progress bar, in the top bar */
+.counter.sitting{flex:1;min-width:0}
+/* the progress bar and the developer switches do not fit on one row: the bar takes
+   its own row under the rest */
+.topbar:has(.counter.sitting):has(#switches:not([hidden])){flex-wrap:wrap;row-gap:8px}
+.topbar:has(.counter.sitting):has(#switches:not([hidden])) .counter.sitting{
+  order:10;flex:1 1 100%}
+.sit{display:flex;align-items:stretch;gap:8px;min-width:0}
+.sit-step{flex:1 1 0;min-width:92px;display:grid;gap:3px;padding:4px 8px;border-radius:8px;
+  border:1px solid var(--line);background:var(--bg)}
+.sit-step .sit-name{font-size:11.5px;font-weight:650;color:var(--muted);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.sit-step .sit-sub{font-size:10.5px;color:var(--faint);white-space:nowrap}
+.sit-step .sit-bar{height:4px;border-radius:2px;background:var(--line-2);overflow:hidden}
+.sit-step .sit-bar i{display:block;height:100%;background:var(--ok)}
+.sit-step.now{border-color:var(--accent);background:var(--accent-wash)}
+.sit-step.now .sit-name{color:var(--accent-ink)}
+.sit-step.now .sit-sub{color:var(--accent-ink)}
+.sit-step.now .sit-bar i{background:var(--accent)}
+.sit-step.done .sit-name{color:var(--ok)}
+.sit-break{align-self:center;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--faint);writing-mode:vertical-rl;transform:rotate(180deg)}
+
+/* the anaesthesia-style record: one time axis for vitals, drugs and ventilation */
+.rec{display:grid;gap:0}
+.rec-axisbar{position:sticky;top:-10px;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+/* content-box: under the global border-box, the axis bar's 1px border shrank its
+   30px viewBox to 29px, and "meet" scaled the whole axis by 29/30 about its centre:
+   on a 10,000px stay the clock labels drifted up to ~1.5 h off the drawing below */
+.rec svg{display:block;font-family:inherit;box-sizing:content-box}
+.rec-axis{font-size:10.5px;fill:var(--muted);text-anchor:middle;font-variant-numeric:tabular-nums}
+.rec-axis.cut{fill:var(--ink);font-weight:700}
+.rec-sec{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;fill:#334155}
+.rec-secnote{font-size:11px;fill:#475569}
+.rec-cls{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;fill:#3f6b3f}
+.rec-lab{font-size:12px;fill:var(--ink-2)}
+.rec-sub{font-size:10px;fill:var(--faint)}
+.rec-axisnum{font-size:9.5px;fill:var(--faint);text-anchor:end}
+.rec-grid{stroke:#eceff3;stroke-width:1}
+.rec-vgrid{stroke:#e3e8ee;stroke-width:1}
+.rec-edge{stroke:var(--line);stroke-width:1}
+.rec-tick{stroke:#94a3b8;stroke-width:1}
+.rec-num{font-size:11px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
+.rec-num.chg{fill:var(--ink);font-weight:700}
+.rec-num.bolus{fill:#1f4d1f;font-weight:600}
+.rec-inf{stroke:#2f6f3a;stroke-width:2.2}
+.rec-inf.fluid{stroke:#4d7c8a;stroke-dasharray:3 2}
+.rec-mark{stroke:#1f4d1f;stroke-width:1.5}
+.rec-mark.bolus{stroke:#1f4d1f;stroke-width:2}
+.rec-total{fill:#e2e8f0}
+.rec-totaltext{font-size:10.5px;font-weight:600;fill:#334155;text-anchor:middle}
+.rec-mode{font-size:10.5px;fill:#334155;font-weight:600}
+.rec-win{fill:rgba(14,165,233,.13)}
+.rec-axwin{fill:rgba(14,165,233,.28)}
+/* hindsight fades (a white wash) instead of greying: grey over the pastel
+   section bands turned them muddy */
+.rec-hind{fill:rgba(255,255,255,.55)}
+.rec-cut{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 3}
+.rec-focus{stroke:#0ea5e9;stroke-width:1.6}
+.k-hr{fill:#1b9e4b} .k-abp{fill:#e53935} .k-nbp{fill:#c2185b}
+.rec-rhy{stroke:none}
+.rec-rhy.rhy-sinus{fill:#cfe8d6}.rec-rhy.rhy-sinusoff{fill:#fde2b8}
+.rec-rhy.rhy-tachy{fill:#f7b8b8}.rec-rhy.rhy-arrest{fill:#b71c1c}
+.rec-rhy.rhy-paced{fill:#bcd4f6}.rec-rhy.rhy-block{fill:#dccbf2}
+.rec-rhy-t{font-size:10.5px;font-weight:650;fill:var(--ink)}
+
+/* moving on: the same patient's record unfolds; a new patient is announced */
+@keyframes rungIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rung.fresh-rung{animation:rungIn 1.4s ease-out both}
+.new-patient{position:fixed;left:50%;top:118px;z-index:60;display:grid;justify-items:center;gap:2px;
+  padding:14px 28px;border-radius:14px;background:var(--ink);color:#fff;pointer-events:none;
+  box-shadow:0 14px 36px rgba(15,23,42,.28);transform:translateX(-50%)}
+.new-patient span{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.72}
+.new-patient b{font-size:22px;font-weight:650}
+.new-patient small{font-size:12px;opacity:.8}
+.new-patient.show{animation:bannerInOut 2.3s ease both}
+@keyframes bannerInOut{0%{opacity:0;transform:translate(-50%,-14px) scale(.96)}
+  12%{opacity:1;transform:translate(-50%,0) scale(1)}78%{opacity:1;transform:translate(-50%,0)}
+  100%{opacity:0;transform:translate(-50%,-8px)}}
+.admission.glow{animation:cardGlow 1.9s ease-out}
+@keyframes cardGlow{0%{border-color:var(--accent);box-shadow:0 0 0 0 rgba(11,110,153,.40)}
+  100%{box-shadow:0 0 0 16px rgba(11,110,153,0)}}
+dialog.part-dialog[open]{animation:partIn .34s ease-out}
+dialog.part-dialog[open]::backdrop{animation:backdropIn .34s ease-out}
+@keyframes partIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes backdropIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .rung.fresh-rung,.new-patient.show,.admission.glow,dialog.part-dialog[open],
+  dialog.part-dialog[open]::backdrop{animation:none}
+}
+
+/* two tiers in the timeline: what an overview tab shows is quieter, what none
+   shows (examination, neurology, cultures, procedures, output, reports) is not */
+.item.sum .body{font-size:12px;color:var(--muted)}
+.item.sum .val{color:var(--ink-2)}
+.item.sum .nm{color:var(--faint)}
+.item.sum>svg{opacity:.5}
+.item.sum .pl{opacity:.7}
+.item.key{background:#f5f7fb}
+.item.key:hover{background:#edf1f7}
+.item.key .body{font-size:13px;color:var(--ink)}
+.item.key .nm{color:var(--ink-2)}
+.item.key .pl{color:var(--accent-ink)}
+.item.key>svg{stroke:var(--accent-ink)}
+
+/* reports: what they are at a glance, their key sentence first */
+.note-card{padding:10px 12px;box-shadow:var(--shadow);border-left:4px solid #94a3b8}
+.note-card .nh .kind{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 9px;border-radius:999px;background:#f1f5f9;color:#475569}
+.note-card .nh .nm{font-size:13px;font-weight:650;color:var(--ink)}
+.note-card .key{margin:6px 0 8px;padding:7px 11px;border-radius:6px;background:#f8fafc;
+  font-size:13.5px;line-height:1.55;color:var(--ink);white-space:pre-line}
+.note-card .key b{margin-right:7px;font-size:10px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--muted)}
+.note-card.kind-rad{border-left-color:#2563eb}
+.note-card.kind-rad .kind{background:#eff6ff;color:#1d4ed8}
+.note-card.kind-rad .key{background:#f5f9ff}
+.note-card.kind-ecg{border-left-color:#be123c}
+.note-card.kind-ecg .kind{background:#fff1f2;color:#be123c}
+.note-card.kind-ecg .key{background:#fff7f8}
+.note-card.kind-echo{border-left-color:#7c3aed}
+.note-card.kind-echo .kind{background:#f5f3ff;color:#6d28d9}
+.note-card.kind-echo .key{background:#faf8ff}
+.note-card.kind-phys{border-left-color:#0f172a}
+.note-card.kind-phys .kind{background:#e2e8f0;color:#0f172a}
+.note-card.kind-resp{border-left-color:#0891b2}
+.note-card.kind-resp .kind{background:#ecfeff;color:#0e7490}
+.note-card.kind-nurs{border-left-color:#64748b}
+
+/* a note saved several times: one card, the earlier saves on request */
+.note-card .nh .saves{font-size:10.5px;font-weight:600;color:var(--setup-ink);background:var(--setup);
+  border:1px solid var(--setup-line);border-radius:999px;padding:1px 8px}
+.note-card .saves-toggle{margin-left:14px}
+.note-card .save-old{margin-top:8px;padding:8px 10px;border-left:2px dashed var(--line);background:var(--canvas);
+  border-radius:0 6px 6px 0}
+.note-card .save-old .save-when{margin:0 0 4px;font-size:10.5px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--faint)}
+.note-card .save-old .txt{font-size:12px;color:var(--muted)}
+
+/* Section 1C/1D: time-critical intervention and recommended actions */
+.tc-chip{margin-left:8px;font-size:10.5px;font-weight:700;letter-spacing:.03em;
+  padding:2px 8px;border-radius:999px;text-transform:none}
+.tc-chip.is-yes{background:var(--commit-wash);color:var(--commit)}
+.tc-chip.is-no{background:#e2e8f0;color:var(--ink-2)}
+.tc-actions{margin:4px 0 6px;padding-left:20px}
+.tc-actions li{margin-bottom:6px}
+
+/* ---- developer lines under a ladder row (2026-10-05) ---------------------
+   "Patient status": Oracle, agent, vitals model; "Time-critical intervention?":
+   Oracle and agent. Fill = the answer, the same palette for every source; the
+   name inside says whose it is. Fixed widths keep the columns in line. */
+.wtag,.wcount{white-space:nowrap}
+.wmarks{display:grid;gap:4px;margin:0 0 6px}
+.mline{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mlabel{flex:none;width:168px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.mb{flex:none;display:inline-flex;align-items:center;gap:5px;width:150px;padding:2px 10px;
+  border-radius:999px;border:1px solid transparent;font-size:11.5px;font-weight:600;
+  line-height:1.6;white-space:nowrap;overflow:hidden;background:#eceff3;color:var(--ink-2)}
+.mb b{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.mb .mp{font-style:normal;font-weight:500;opacity:.75;margin-left:auto}
+.mb.is-deteriorating,.mb.tc-yes{background:#fde4e2;color:#a3190f}
+.mb.is-stable,.mb.tc-no{background:#eceff3;color:#334155}
+.mb.is-improving{background:#dcf3e6;color:#05603a}
+.mb.is-insufficient_data{background:var(--line-2);color:var(--muted)}
+.mb.is-none{background:transparent;border:1px dashed var(--line);color:var(--faint)}
+.mb.bars{gap:7px}
+.mb.bars.is-deteriorating .mlbars .b{background:rgba(180,35,24,.16)}
+.lagree{flex:none;width:62px;font-size:11px;font-weight:650;white-space:nowrap;text-align:center}
+.lagree.is-agree{color:var(--ok)}
+.lagree.is-differ{color:var(--commit)}
+.mb.vit{width:178px}
+@media (max-width:1180px){
+  .mlabel{width:118px;line-height:1.25}
+  .mb{width:136px;font-size:11px;padding:1px 8px}
+  .mb.vit{width:158px}
+  .lagree{width:54px}
+}
+/* the top bar wraps instead of pushing the switches off a laptop screen */
+@media (max-width:1320px){
+  .topbar{flex-wrap:wrap;row-gap:6px;gap:12px}
+  .pick select{max-width:300px;text-overflow:ellipsis}
+}
+
+/* ---- a fixed split between stay and assessment -----------------------------
+   2026-10-05 to 2026-11-02 the split followed the work (the pane clicked in grew,
+   animated); since 2026-11-02 one width per screen size, which is simpler and less buggy.
+   These come last on purpose: an earlier unconditional .workspace.reviewing rule
+   used to override the narrow-screen widths, so on a laptop the panel stayed
+   470 px and squeezed the ladder until its rows ran under the panel. */
+.workspace.reviewing{grid-template-columns:minmax(0,1fr) 440px}
+@media (max-width:1180px){
+  .workspace.reviewing{grid-template-columns:minmax(0,1fr) 360px}
+}
+@media (max-width:760px){
+  .workspace,.workspace.reviewing{grid-template-columns:1fr}
+}
+
+/* ---- Record: one time line, frozen panes (2026-10-05) ---------------------
+   Names pinned left, totals right, the time axis on top; the stay scrolls
+   sideways. The overview header gets a spacer so the range buttons (Vitals, and
+   since 2026-11-02 the hours in view on Record) sit at the right beside Close. */
+.ov-spacer{flex:1}
+.ov-range{margin-left:0}
+dialog.overview-dialog .ov-body{flex:1 1 auto}
+.ov-body.is-record{overflow:hidden;display:flex;flex-direction:column}
+.ov-body.is-record .rec{flex:1;min-height:0;display:flex;flex-direction:column}
+.rec-view{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:8px;
+  overscroll-behavior:contain}
+.rec-canvas{display:grid;grid-template-columns:max-content max-content max-content;width:max-content}
+.rec-corner,.rec .rec-axisbar{position:sticky;top:0;z-index:3;background:var(--bg);
+  border-bottom:1px solid var(--line)}
+.rec-corner{left:0;z-index:4}
+.rec-corner.right{left:auto;right:0;display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--muted)}
+.rec-names{position:sticky;left:0;z-index:2;background:var(--bg);box-shadow:1px 0 0 var(--line)}
+.rec-totals{position:sticky;right:0;z-index:2;background:var(--bg);box-shadow:-1px 0 0 var(--line)}
+.rec-hit{fill:transparent}
+.rec-hit:hover{fill:rgba(15,23,42,.05)}
+.wcount:empty{display:block;flex:1}   /* the spacer that puts the button at the right */
+
+/* ---- Oracle validation, --view evidence | suggestion (2026-11-02) ----
+   The Oracle's blue, above the question; the records it cited are marked where they
+   sit in the timeline, so the rest of the record is read around them. */
+.ov-support{margin:0 0 14px}
+.ov-support .ev-list{max-height:340px;overflow:auto}
+.ov-support .val-systems summary{color:var(--accent-ink)}
+.item .pair.cited,.item .val.cited{background:#e0f2fe;border-radius:4px;
+  box-shadow:0 0 0 1px #7dd3fc;padding:0 3px}
+.item.g-note.cited .note-card{box-shadow:0 0 0 2px #7dd3fc,var(--shadow)}
+
+/* The half hour under review: every overview, opened at its decision time (2026-11-02) */
+.wviews{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.wviews span{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--faint);margin-right:2px}
+.wviews .ov-jump{border:1px solid var(--accent-line);background:var(--bg);border-radius:999px;
+  padding:0 10px;font-size:11.5px;font-weight:620;color:var(--accent-ink);cursor:pointer;
+  white-space:nowrap;line-height:22px}
+.wviews .ov-jump:hover{border-color:var(--accent);background:var(--accent-wash)}
+
+/* --time-critical (2026-11-04): question 2 is yes/no, and its part of the support panel */
+.tc-choice .dopts{grid-template-columns:repeat(2,1fr)}
+.dopt.on.is-tc-yes{background:var(--commit-wash);border-color:var(--commit);color:var(--commit)}
+.dopt.on.is-tc-no{background:var(--line-2);border-color:var(--ink-2);color:var(--ink)}
+.ov-tc{margin-top:4px}
+.help-pre{white-space:pre-wrap;font:inherit;font-size:12.5px;color:var(--ink-2);margin:4px 0 6px}
+
+/* Oracle check (2026-11-07): charts apart from the timeline,
+   one view per window, and where the reader is */
+.charts-apart .ov-tabs{display:none}
+.charts-apart .strip-rail{cursor:pointer}
+.strip-view{font-size:12.5px;color:var(--ink-2)}
+.strip-view:empty{display:none}
+.strip-view:before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;
+  border:2px solid var(--ink-2);border-radius:3px;vertical-align:-1px}
+.strip-view b{font-variant-numeric:tabular-nums}
+.strip-rail .viewport{position:absolute;top:-5px;height:32px;border:2px solid var(--ink-2);
+  border-radius:5px;background:rgba(15,23,42,.06);pointer-events:none;z-index:1}
+
+/* evidence in sentences above the record list (2026-11-08) */
+.ev-prose{margin:6px 0 4px}.ev-prose p{margin:4px 0;line-height:1.5;font-size:13px}
+.ev-each summary{cursor:pointer;color:var(--muted);font-size:12px;margin:4px 0}
+
+/* --view crossover: the records-only block says so */
+.ov-none{margin:6px 0 8px;padding:6px 10px;border-left:3px solid var(--accent);
+  background:var(--accent-wash);border-radius:4px}
+
+/* 2026-11-08: scrolling inside a window must not scroll the page behind it. While a modal
+   window (chart, help, start screen) is open the page itself is locked. */
+html{scrollbar-gutter:stable}
+html:has(dialog[open]:modal){overflow:hidden}
+dialog,dialog .ov-body,dialog .rec-view{overscroll-behavior:contain}
+
+/* "First to review": bottom right, an arrow towards it */
+.jump-todo{position:fixed;right:22px;bottom:22px;z-index:40;display:flex;align-items:center;gap:10px;
+  padding:9px 16px 9px 12px;border-radius:999px;border:1px solid var(--accent-line);background:var(--bg);
+  color:var(--accent-ink);font:inherit;font-size:13px;cursor:pointer;
+  box-shadow:0 4px 14px rgba(15,23,42,.16);transition:opacity .15s,transform .15s}
+.jump-todo[hidden]{display:none}
+.jump-todo:hover{transform:translateY(-1px);background:var(--accent-wash)}
+.jump-todo.seen{opacity:.55}
+.jump-todo .jt-arrow{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;
+  background:var(--accent);color:#fff;font-size:16px;font-weight:700}
+.jump-todo .jt-text{display:flex;flex-direction:column;line-height:1.2;text-align:left}
+.jump-todo .jt-text b{font-weight:700;color:var(--ink)}
+
+/* 2026-11-08: the split between stay and assessment from the start, so opening a half hour
+   moves nothing - the same widths as .reviewing above. The right column holds "First to review"
+   until then. */
+@media (min-width:761px){
+  .workspace{grid-template-columns:minmax(0,1fr) 440px}
+  .side-dock{grid-column:2;grid-row:1;align-self:start;position:sticky;
+    top:calc(var(--topbar-h,64px) + var(--strip-h,0px) + 12px);
+    background:var(--bg);border:1px dashed var(--accent-line);border-radius:var(--r);padding:14px 16px 16px}
+}
+@media (min-width:761px) and (max-width:1180px){
+  .workspace{grid-template-columns:minmax(0,1fr) 360px;gap:12px}
+}
+.side-dock[hidden]{display:none}
+.side-dock .sd-text{margin:4px 0 12px;font-size:13px;color:var(--muted);line-height:1.45}
+.side-dock .jump-todo{position:static;width:100%;box-shadow:none;border-radius:var(--r-sm,10px);padding:10px 14px}
+.side-dock .jump-todo.seen{opacity:1}
+.side-dock .jump-todo .jt-text b{font-size:14px}
+
+/* the synopsis again, over the page */
+dialog.syn-dialog{max-width:1180px;width:94%}
+.syn-dialog-body{max-height:78vh;overflow:auto;overscroll-behavior:contain;padding:14px 20px 18px}
+.syn-dialog-head{margin:0 0 12px;font-size:16px;font-weight:700;color:var(--ink)}
+
+/* the cited records, chart-like (2026-11-08: the sentences were hard to scan) */
+.evp{margin:8px 0 2px}
+.evp-sec{margin:12px 0 4px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+.evp-sec span{margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--line);color:var(--muted);
+  font-size:10px;letter-spacing:.04em}
+.evp-g{margin:8px 0 0}
+.evp-gh{margin:0 0 3px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink)}
+.evp-row{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-top:1px solid var(--accent-line)}
+.evp-g .evp-row:first-of-type{border-top:none}
+.evp-t{flex:none;width:42px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.evp-chips{display:flex;flex-wrap:wrap;gap:4px 5px}
+.evp-v{font:inherit;font-size:12.5px;line-height:1.35;padding:1px 7px;border:1px solid var(--line);border-radius:6px;
+  background:var(--bg);color:var(--muted);cursor:pointer;text-align:left}
+.evp-v b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+.evp-v:hover{border-color:var(--accent);color:var(--accent-ink)}
+.evp-note{display:block;width:100%;font:inherit;text-align:left;cursor:pointer;margin:4px 0;padding:6px 9px;
+  border:1px solid var(--line);border-left:3px solid var(--accent-line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.evp-note:hover{border-left-color:var(--accent)}
+.evp-note-h{display:flex;gap:8px;align-items:baseline;font-size:12.5px}
+.evp-ex{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:2px;
+  font-size:12px;line-height:1.45;color:var(--ink-2)}
+.evp-later{margin-top:10px;padding:2px 10px 8px;border:1px dashed var(--line);border-radius:8px;opacity:.82}
+.evp-later .evp-sec{margin-top:8px}
+
+/* --view suggestion: the reading by system first, the records behind a click (2026-11-08) */
+.ov-support .ev-rests{margin-top:10px;padding-top:9px;border-top:1px solid var(--accent-line);font-size:inherit}
+.ov-support .ev-rests summary{font-size:12px}
+
+/* what matters here, without an assessment (bin/oracle_key_findings.py) */
+.kf{margin:10px 0 4px;padding:10px 12px;background:var(--bg);border:1px solid var(--accent-line);border-radius:8px}
+.kf-head{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--ink)}
+.kf-head span{margin-left:6px;font-weight:500;font-size:12px;color:var(--muted)}
+.kf-list{margin:0;padding-left:18px}
+.kf-list li{margin:7px 0;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.kf-list li.later{color:var(--ink-2)}
+.kf-list li.later::marker{color:var(--faint)}
+.kf-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.kf-chips .evp-v{font-size:11.5px;padding:0 6px}
+.ov-support .ev-tag{font-size:10px}
+
+/* "What matters here" as a paragraph (2026-11-08) */
+.kf-prose{margin:0;font-size:14px;line-height:1.65;color:var(--ink)}
+.kf-later{margin-top:8px;color:var(--ink-2);font-size:13px}
+.kf-s[data-find]{cursor:pointer;border-radius:3px;transition:background .12s}
+.kf-s[data-find]:hover{background:var(--accent-wash);box-shadow:0 0 0 2px var(--accent-wash)}
+/* v4: one short remark per system, the suggestion's system names in the left column */
+.kf-grid{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:5px;align-items:baseline}
+.kf-row{display:contents}
+.kf-sys{font-size:12px;font-weight:650;color:var(--ink-2);white-space:nowrap}
+.kf-row .kf-s{font-size:13.5px;line-height:1.5;color:var(--ink)}
+.kf-row .kf-none{color:var(--faint)}
+.kf-row-later .kf-s{color:var(--ink-2)}
+
+/* key findings v6: what speaks for each answer, under the options (2026-11-09) */
+.oreasons{margin:8px 0 10px;display:grid;gap:6px}
+.oreasons-head{margin:0;font-size:12px;font-weight:700;color:var(--ink-2)}
+.oreasons-head span{margin-left:6px;font-weight:500;color:var(--muted)}
+.oreason{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline}
+.oreason-opt{font-size:12px;font-weight:650;color:var(--ink-2);min-width:92px}
+.oreason ul{margin:0;padding-left:16px;min-width:0}
+.oreason li{font-size:13px;line-height:1.45;color:var(--ink)}
+
+/* ---- the Oracle's task (2026-11-11): the important part of its instructions, word for word, in the
+   sitting's first window and under How to review ---- */
+dialog.part-dialog.part-wide{max-width:720px}
+dialog.part-dialog.part-wide .part-body{max-height:calc(100vh - 40px);overflow:auto}
+.otask{display:grid;gap:9px;margin:4px 0 8px;padding:13px 16px 12px;border:1px solid var(--accent-line);
+  border-radius:var(--r);background:var(--accent-wash)}
+.otask .otask-title{margin:0;font-size:14.5px;color:var(--accent-ink)}
+.otask .otask-lede{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2)}
+.otask-sec h4{margin:0 0 3px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--accent-ink)}
+.otask .otask-quote{margin:0;padding:1px 0 1px 12px;border-left:3px solid var(--accent-line);font-size:13px;
+  line-height:1.55;color:var(--ink)}
+.otask .otask-quote p{margin:0 0 4px;font-size:13px;line-height:1.55;color:var(--ink)}
+.otask .otask-quote p:last-child{margin-bottom:0}
+.otask .otask-quote ul{margin:2px 0 6px;padding-left:18px}
+.otask .otask-quote li{margin:1px 0}
+.otask mark.ot-key{background:var(--setup-line);color:inherit;padding:0 2px;border-radius:3px}
+.otask .otask-note{margin:4px 0 0 15px;font-size:12px;line-height:1.5;color:var(--muted);font-style:italic}
+.otask .otask-src{margin:2px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+
+/* developer: the Oracle's label per half hour on the strip, physician answers as dots under it (2026-11-20) */
+.strip-rail .sw.olab.is-deteriorating{background:#ef4444}
+.strip-rail .sw.olab.is-stable{background:#cbd5e1}
+.strip-rail .sw.olab.is-improving{background:#22c55e}
+.strip-rail .sw.olab.is-insufficient_data{background:#fde68a}
+.strip-rail .sw.olab.here{box-shadow:inset 0 0 0 2px var(--ink)}
+.strip-rail .pdot{position:absolute;top:26px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;
+  border:1.5px solid var(--ink);z-index:2}
+.strip-rail .pdot.is-deteriorating{background:#ef4444}
+.strip-rail .pdot.is-stable{background:#cbd5e1}
+.strip-rail .pdot.is-improving{background:#22c55e}
+
+/* Developer: the model tool's text in the refit variants A-F (2026-12-01) */
+.tool-panel { margin: 10px 0 14px; }
+.tool-nums { font-size: 12px; color: var(--muted, #666); margin: 4px 0 8px; }
+.tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 10px; }
+.tool-card { border: 1px solid rgba(127, 127, 127, 0.35); border-radius: 6px; padding: 8px 10px; }
+.tool-title { font-weight: 600; margin: 0 0 3px; }
+.tool-key { display: inline-block; min-width: 1.4em; text-align: center; border-radius: 4px;
+            background: rgba(127, 127, 127, 0.2); margin-right: 4px; }
+.tool-explain { font-size: 12px; color: var(--muted, #666); margin: 0 0 6px; }
+.tool-text { white-space: pre-wrap; font-size: 12.5px; line-height: 1.4; }

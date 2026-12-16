@@ -1,0 +1,2518 @@
+{
+ "checked": "2026-12-08T10:11:21",
+ "run": "parity_pilot_v9",
+ "patients": 8,
+ "counts": {
+  "windows": 79,
+  "chars_max_Background": 3261,
+  "chars_max_NursingAssessmentAndNotes": 44853,
+  "chars_max_Vitals": 99346,
+  "chars_max_FluidBalance": 2701,
+  "chars_max_Procedures": 1164,
+  "chars_max_CurrentTherapy": 44071,
+  "chars_max_Labs": 14917,
+  "chars_max_Imaging": 18659,
+  "chars_max_handover": 608,
+  "monitor_lines": 9207,
+  "monitor_lines_rhythm_charted_later": 61,
+  "minute_blocks_own_window": 79,
+  "records": 115463,
+  "minute_blocks_earlier_window": 351,
+  "note_shingle_share_sum": 357.20441464432724
+ },
+ "by_source": {
+  "CHARTEVENTS": {
+   "printed": 47820,
+   "undated": 39078
+  },
+  "INPUTEVENTS": {
+   "printed": 4977,
+   "by_design": 1221
+  },
+  "LABEVENTS": {
+   "printed": 15061,
+   "not_printed": 473,
+   "undated": 224
+  },
+  "MICROBIOLOGY": {
+   "printed": 689
+  },
+  "NOTEEVENTS": {
+   "printed": 360
+  },
+  "OUTPUTEVENTS": {
+   "printed": 1849
+  },
+  "PRESCRIPTIONS": {
+   "printed": 2837,
+   "by_design": 252
+  },
+  "PROCEDUREEVENTS": {
+   "printed": 536
+  },
+  "SERVICES": {
+   "printed": 86
+  }
+ },
+ "never_printed": [
+  {
+   "source": "LABEVENTS",
+   "item": "Specimen Type (Blood)",
+   "rows": 473,
+   "not_printed": 473,
+   "category": "",
+   "printed_by": {}
+  }
+ ],
+ "partly_not_printed": [],
+ "undated": [
+  {
+   "source": "CHARTEVENTS",
+   "item": "Heart rhythm",
+   "rows": 2452,
+   "undated": 2068,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 2394
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Safety Measures_U_1",
+   "rows": 3140,
+   "undated": 991,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 3140
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Temperature Site",
+   "rows": 814,
+   "undated": 668,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 814
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Reason for Restraint (Non-violent)",
+   "rows": 685,
+   "undated": 526,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 685
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Airway type",
+   "rows": 616,
+   "undated": 501,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 616
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "O2 delivery device",
+   "rows": 660,
+   "undated": 495,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 660
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Circulation/Skin Integrity",
+   "rows": 545,
+   "undated": 491,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 545
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Restraint Ordered (Non-violent)",
+   "rows": 538,
+   "undated": 485,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 538
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Restraint Device (Non-violent)",
+   "rows": 553,
+   "undated": 485,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 553
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Restraint (Non-violent)",
+   "rows": 630,
+   "undated": 484,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 630
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Restraint Location",
+   "rows": 553,
+   "undated": 482,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 553
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pain Assessment Method",
+   "rows": 637,
+   "undated": 466,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 637
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Restraints Evaluated",
+   "rows": 524,
+   "undated": 454,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 524
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pain Management",
+   "rows": 808,
+   "undated": 450,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 808
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "RLL Lung Sounds",
+   "rows": 599,
+   "undated": 443,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 599
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "LLL Lung Sounds",
+   "rows": 589,
+   "undated": 415,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 589
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pain Present",
+   "rows": 614,
+   "undated": 414,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 614
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Gag Reflex",
+   "rows": 505,
+   "undated": 410,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 505
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Respiratory Pattern",
+   "rows": 515,
+   "undated": 380,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 515
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Cough Reflex",
+   "rows": 513,
+   "undated": 374,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 513
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Urine Source",
+   "rows": 479,
+   "undated": 373,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 479
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Oral Cavity",
+   "rows": 451,
+   "undated": 372,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 451
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Abdominal Assessment",
+   "rows": 617,
+   "undated": 365,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 617
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "RUL Lung Sounds",
+   "rows": 599,
+   "undated": 364,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 599
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Diet Type",
+   "rows": 480,
+   "undated": 362,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 480
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Respiratory Effort",
+   "rows": 498,
+   "undated": 357,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 498
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "LUL Lung Sounds",
+   "rows": 599,
+   "undated": 354,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 599
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Side Rails",
+   "rows": 565,
+   "undated": 343,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 565
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pain Location",
+   "rows": 577,
+   "undated": 338,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 577
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pupil Response Right",
+   "rows": 493,
+   "undated": 337,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 493
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pupil Response Left",
+   "rows": 493,
+   "undated": 336,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 493
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pain Level Acceptable",
+   "rows": 516,
+   "undated": 328,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 516
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "18 Gauge Site Appear",
+   "rows": 391,
+   "undated": 320,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 391
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pupil Size Left",
+   "rows": 494,
+   "undated": 317,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 494
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Urine Appearance",
+   "rows": 473,
+   "undated": 316,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 473
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pupil Size Right",
+   "rows": 494,
+   "undated": 315,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 494
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Ectopy Type 1",
+   "rows": 547,
+   "undated": 314,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 547
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Motor R Leg",
+   "rows": 348,
+   "undated": 303,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 348
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Motor L Leg",
+   "rows": 348,
+   "undated": 302,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 348
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Speech",
+   "rows": 375,
+   "undated": 297,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 375
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Inspiratory Ratio",
+   "rows": 336,
+   "undated": 296,
+   "printed_by": {
+    "Vitals": 336
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Dorsal PedPulse R",
+   "rows": 425,
+   "undated": 289,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 425
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Motor L Arm",
+   "rows": 348,
+   "undated": 288,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 348
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Motor R Arm",
+   "rows": 348,
+   "undated": 288,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 348
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Bowel Sounds",
+   "rows": 455,
+   "undated": 285,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 455
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Ventilator Type",
+   "rows": 325,
+   "undated": 278,
+   "printed_by": {
+    "Vitals": 325
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Nares R",
+   "rows": 331,
+   "undated": 273,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 331
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Nares L",
+   "rows": 331,
+   "undated": 273,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 331
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Ventilator mode",
+   "rows": 365,
+   "undated": 270,
+   "printed_by": {
+    "Vitals": 365
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Urine Color",
+   "rows": 473,
+   "undated": 269,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 473
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Flow Pattern",
+   "rows": 315,
+   "undated": 268,
+   "printed_by": {
+    "Vitals": 315
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Flow Rate (variable/fixed)",
+   "rows": 315,
+   "undated": 268,
+   "printed_by": {
+    "Vitals": 315
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Skin Integrity",
+   "rows": 382,
+   "undated": 268,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 382
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Flow Sensitivity",
+   "rows": 311,
+   "undated": 264,
+   "printed_by": {
+    "Vitals": 311
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "18 Gauge Dressing Occlusive",
+   "rows": 338,
+   "undated": 262,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 338
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "ETT Size (ID)",
+   "rows": 308,
+   "undated": 261,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 308
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Apnea Interval",
+   "rows": 306,
+   "undated": 258,
+   "printed_by": {
+    "Vitals": 306
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Slope",
+   "rows": 304,
+   "undated": 257,
+   "printed_by": {
+    "Vitals": 304
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Vti High",
+   "rows": 296,
+   "undated": 249,
+   "printed_by": {
+    "Vitals": 296
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Dorsal PedPulse L",
+   "rows": 401,
+   "undated": 245,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 401
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Skin Color",
+   "rows": 382,
+   "undated": 245,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 382
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "ETT Mark (cm)",
+   "rows": 307,
+   "undated": 243,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 307
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pain Level",
+   "rows": 438,
+   "undated": 243,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 438
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Humidification",
+   "rows": 301,
+   "undated": 237,
+   "printed_by": {
+    "Vitals": 301
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Fspn High",
+   "rows": 295,
+   "undated": 233,
+   "printed_by": {
+    "Vitals": 295
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Goal Richmond-RAS Scale",
+   "rows": 346,
+   "undated": 212,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 346
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Inspiratory Time",
+   "rows": 339,
+   "undated": 210,
+   "printed_by": {
+    "Vitals": 339
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "20 Gauge Dressing Occlusive",
+   "rows": 274,
+   "undated": 209,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 274
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "RUE Temp",
+   "rows": 266,
+   "undated": 207,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 266
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "LUE Temp",
+   "rows": 266,
+   "undated": 207,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 266
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "RLE Temp",
+   "rows": 266,
+   "undated": 207,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 266
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "PostTib. Pulses R",
+   "rows": 308,
+   "undated": 206,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 308
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Arterial Line Dressing Occlusive",
+   "rows": 264,
+   "undated": 203,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 264
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Arterial line Site Appear",
+   "rows": 270,
+   "undated": 201,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 270
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Incision Dressing #1",
+   "rows": 228,
+   "undated": 196,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 228
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "All Medications Tolerated without Adverse Side Effects",
+   "rows": 267,
+   "undated": 195,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 267
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "20 Gauge Site Appear",
+   "rows": 328,
+   "undated": 191,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 328
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "GI #1 Intub Site",
+   "rows": 231,
+   "undated": 190,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 231
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "GI #1 Tube Type",
+   "rows": 231,
+   "undated": 190,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 231
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Ectopy Frequency 1",
+   "rows": 297,
+   "undated": 187,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 297
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Known difficult intubation",
+   "rows": 206,
+   "undated": 186,
+   "printed_by": {
+    "Vitals": 206
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Richmond-RAS Scale",
+   "rows": 347,
+   "undated": 184,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 347
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Cough Effort",
+   "rows": 276,
+   "undated": 182,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 276
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pain Level Response",
+   "rows": 341,
+   "undated": 181,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 341
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Expiratory Ratio",
+   "rows": 336,
+   "undated": 175,
+   "printed_by": {
+    "Vitals": 336
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "GI #1 Tube Status",
+   "rows": 229,
+   "undated": 174,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 229
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Orientation",
+   "rows": 215,
+   "undated": 174,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 215
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "LUE Color",
+   "rows": 266,
+   "undated": 172,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 266
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pain Cause",
+   "rows": 507,
+   "undated": 171,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 507
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "PostTib. Pulses L",
+   "rows": 286,
+   "undated": 170,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 286
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "LLE Temp",
+   "rows": 212,
+   "undated": 167,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 212
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "RUE Color",
+   "rows": 266,
+   "undated": 165,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 266
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Cough Type",
+   "rows": 351,
+   "undated": 165,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 351
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "RLE Color",
+   "rows": 266,
+   "undated": 164,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 266
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Level of Consciousness",
+   "rows": 215,
+   "undated": 164,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 215
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "RL Strength/Movement",
+   "rows": 199,
+   "undated": 157,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 199
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "LL Strength/Movement",
+   "rows": 199,
+   "undated": 157,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 199
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Paw High",
+   "rows": 306,
+   "undated": 156,
+   "printed_by": {
+    "Vitals": 306
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Response to Stimuli (Type)",
+   "rows": 198,
+   "undated": 156,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 198
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "LU Strength/Movement",
+   "rows": 199,
+   "undated": 156,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 199
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Impaired Skin Wound Base #1",
+   "rows": 211,
+   "undated": 156,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 211
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Response",
+   "rows": 195,
+   "undated": 154,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 195
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "GI #1 Tube Place Check",
+   "rows": 210,
+   "undated": 153,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 210
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "RU Strength/Movement",
+   "rows": 199,
+   "undated": 152,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 199
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Multi Lumen Dressing Occlusive",
+   "rows": 181,
+   "undated": 149,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 181
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Multi Lumen Site Appear",
+   "rows": 181,
+   "undated": 149,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 181
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Mental status",
+   "rows": 259,
+   "undated": 148,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 259
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "GU Catheter Size",
+   "rows": 175,
+   "undated": 144,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 175
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Past medical history",
+   "rows": 208,
+   "undated": 137,
+   "printed_by": {
+    "Background": 208
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Inspired Gas Temp.",
+   "rows": 167,
+   "undated": 137,
+   "printed_by": {
+    "Vitals": 167
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Radial Pulse R",
+   "rows": 193,
+   "undated": 128,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 193
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Radial Pulse L",
+   "rows": 193,
+   "undated": 128,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 193
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Capillary Refill R",
+   "rows": 190,
+   "undated": 128,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 190
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "LLE Color",
+   "rows": 212,
+   "undated": 127,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 212
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Capillary Refill L",
+   "rows": 186,
+   "undated": 126,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 186
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Dressing Status #1",
+   "rows": 236,
+   "undated": 126,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 236
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Strength R Leg",
+   "rows": 173,
+   "undated": 125,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 173
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Daily Wake Up",
+   "rows": 276,
+   "undated": 123,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 276
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Delirium assessment",
+   "rows": 215,
+   "undated": 119,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 215
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Strength L Arm",
+   "rows": 159,
+   "undated": 117,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 159
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Strength R Arm",
+   "rows": 173,
+   "undated": 117,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 173
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Orientation to Place",
+   "rows": 173,
+   "undated": 115,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 173
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Smoking Cessation Info Offered through BIDMC Inpatient Guide",
+   "rows": 184,
+   "undated": 111,
+   "printed_by": {
+    "Background": 184
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Sputum Source",
+   "rows": 151,
+   "undated": 110,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 151
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "GI #1 Tube Place Method",
+   "rows": 230,
+   "undated": 106,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 230
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Orientation to Person",
+   "rows": 173,
+   "undated": 102,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 173
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Commands Response",
+   "rows": 135,
+   "undated": 102,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 135
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Spontaneous Movement",
+   "rows": 134,
+   "undated": 101,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 134
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Weight",
+   "rows": 293,
+   "undated": 100,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 293
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Impaired Skin Treatment #1",
+   "rows": 126,
+   "undated": 100,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 126
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Corneal Reflex Right",
+   "rows": 146,
+   "undated": 99,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 146
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Orientation to Time",
+   "rows": 173,
+   "undated": 98,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 173
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Cough/Deep Breath",
+   "rows": 103,
+   "undated": 98,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 103
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Strength L Leg",
+   "rows": 126,
+   "undated": 96,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 126
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Corneal Reflex Left",
+   "rows": 136,
+   "undated": 92,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 136
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Impaired Skin Site #1",
+   "rows": 110,
+   "undated": 89,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 110
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Impaired Skin Type #1",
+   "rows": 110,
+   "undated": 89,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 110
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Impaired Skin  - Dressing Status #1",
+   "rows": 110,
+   "undated": 84,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 110
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Commands",
+   "rows": 152,
+   "undated": 84,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 152
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Impaired Skin Odor #1",
+   "rows": 99,
+   "undated": 83,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 99
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Impaired Skin Cleanse #1",
+   "rows": 99,
+   "undated": 83,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 99
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Edema Location",
+   "rows": 171,
+   "undated": 80,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 171
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Impaired Skin Drainage #1",
+   "rows": 95,
+   "undated": 79,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 95
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Impaired Skin Drainage Amount #1",
+   "rows": 95,
+   "undated": 79,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 95
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Facial Droop",
+   "rows": 87,
+   "undated": 77,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 87
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Dressing Status #2",
+   "rows": 119,
+   "undated": 73,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 119
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pain Type",
+   "rows": 193,
+   "undated": 69,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 193
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Incision Dressing #2",
+   "rows": 77,
+   "undated": 65,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 77
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Ventilator Tank #1",
+   "rows": 145,
+   "undated": 62,
+   "printed_by": {
+    "Vitals": 145
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "NMB Medication",
+   "rows": 77,
+   "undated": 61,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 77
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Nerve Stimulated",
+   "rows": 77,
+   "undated": 61,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 77
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "TOF Twitch",
+   "rows": 77,
+   "undated": 61,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 77
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "GI #1 Tube Drainage",
+   "rows": 114,
+   "undated": 57,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 114
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Baseline Current/mA",
+   "rows": 77,
+   "undated": 57,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 77
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Sputum Color",
+   "rows": 106,
+   "undated": 56,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 106
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Ventilator Tank #2",
+   "rows": 146,
+   "undated": 55,
+   "printed_by": {
+    "Vitals": 146
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Edema Amount",
+   "rows": 138,
+   "undated": 55,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 138
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Sputum Consistency",
+   "rows": 106,
+   "undated": 54,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 106
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "ETT Mark (location)",
+   "rows": 63,
+   "undated": 53,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 63
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "MDI #1 Drug",
+   "rows": 70,
+   "undated": 53,
+   "printed_by": {
+    "Vitals": 70
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Current Used/mA",
+   "rows": 77,
+   "undated": 53,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 77
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "CAM-ICU MS Change",
+   "rows": 112,
+   "undated": 49,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 112
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Seizure Activity",
+   "rows": 66,
+   "undated": 49,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 66
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Daily Wake Up Deferred",
+   "rows": 170,
+   "undated": 48,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 170
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "History of slips / falls",
+   "rows": 101,
+   "undated": 47,
+   "printed_by": {
+    "Background": 101
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Teaching directed toward",
+   "rows": 101,
+   "undated": 46,
+   "printed_by": {
+    "Background": 101
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "CV - past medical history",
+   "rows": 69,
+   "undated": 44,
+   "printed_by": {
+    "Background": 69
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "16 Gauge Dressing Occlusive",
+   "rows": 47,
+   "undated": 39,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 47
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "16 Gauge Site Appear",
+   "rows": 47,
+   "undated": 39,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 47
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Special diet",
+   "rows": 74,
+   "undated": 39,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 74
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Baseline pain level",
+   "rows": 67,
+   "undated": 39,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 67
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "ETOH",
+   "rows": 84,
+   "undated": 38,
+   "printed_by": {
+    "Background": 84
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Dialysis patient",
+   "rows": 84,
+   "undated": 38,
+   "printed_by": {
+    "Background": 84
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Insulin pump",
+   "rows": 75,
+   "undated": 38,
+   "printed_by": {
+    "Background": 75
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Living situation",
+   "rows": 91,
+   "undated": 38,
+   "printed_by": {
+    "Background": 91
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Tobacco Use History",
+   "rows": 84,
+   "undated": 38,
+   "printed_by": {
+    "Background": 84
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Visual / hearing deficit",
+   "rows": 74,
+   "undated": 38,
+   "printed_by": {
+    "Background": 74
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Self ADL",
+   "rows": 74,
+   "undated": 38,
+   "printed_by": {
+    "Background": 74
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Difficulty swallowing",
+   "rows": 83,
+   "undated": 38,
+   "printed_by": {
+    "Background": 83
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Unintentional weight loss >10 lbs.",
+   "rows": 74,
+   "undated": 38,
+   "printed_by": {
+    "Background": 74
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Sexuality / reproductive problems",
+   "rows": 83,
+   "undated": 38,
+   "printed_by": {
+    "Background": 83
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Recreational drug use",
+   "rows": 67,
+   "undated": 38,
+   "printed_by": {
+    "Background": 67
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Currently experiencing pain",
+   "rows": 76,
+   "undated": 38,
+   "printed_by": {
+    "Background": 76
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Cuff Pressure",
+   "rows": 95,
+   "undated": 37,
+   "printed_by": {
+    "Vitals": 95
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "MDI #2 Drug",
+   "rows": 42,
+   "undated": 35,
+   "printed_by": {
+    "Vitals": 42
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Specific Gravity (Urine)",
+   "rows": 85,
+   "undated": 34,
+   "printed_by": {
+    "Labs": 85
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "WBC (Urine)",
+   "rows": 76,
+   "undated": 34,
+   "printed_by": {
+    "Labs": 76
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "RBC (Urine)",
+   "rows": 76,
+   "undated": 32,
+   "printed_by": {
+    "Labs": 76
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Femoral Pulse L",
+   "rows": 40,
+   "undated": 30,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 40
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Visual Field Cut",
+   "rows": 35,
+   "undated": 28,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 35
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pronator Drift",
+   "rows": 35,
+   "undated": 28,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 35
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "LLE Sensation",
+   "rows": 37,
+   "undated": 27,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 37
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "pH (Urine)",
+   "rows": 84,
+   "undated": 26,
+   "printed_by": {
+    "Labs": 84
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Code Status",
+   "rows": 69,
+   "undated": 26,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 69
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "MDI #1 Puff",
+   "rows": 59,
+   "undated": 26,
+   "printed_by": {
+    "Vitals": 59
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Is the spokesperson the Health Care Proxy",
+   "rows": 54,
+   "undated": 25,
+   "printed_by": {
+    "Background": 54
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "TOF Response",
+   "rows": 77,
+   "undated": 25,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 77
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "RLE Sensation",
+   "rows": 37,
+   "undated": 25,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 37
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "RUE Sensation",
+   "rows": 37,
+   "undated": 25,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 37
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "LUE Sensation",
+   "rows": 37,
+   "undated": 25,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 37
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Epithelial Cells (Urine)",
+   "rows": 72,
+   "undated": 24,
+   "printed_by": {
+    "Labs": 72
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Sputum Amount",
+   "rows": 106,
+   "undated": 24,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 106
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Urobilinogen (Urine)",
+   "rows": 37,
+   "undated": 24,
+   "printed_by": {
+    "Labs": 37
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Any fear in relationships",
+   "rows": 49,
+   "undated": 23,
+   "printed_by": {
+    "Background": 49
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Emotional / physical / sexual harm by partner or close relation",
+   "rows": 42,
+   "undated": 23,
+   "printed_by": {
+    "Background": 42
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "RSBI Deferred",
+   "rows": 77,
+   "undated": 22,
+   "printed_by": {
+    "Vitals": 77
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Service",
+   "rows": 60,
+   "undated": 21,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 60
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Intravenous  / IV access prior to admission",
+   "rows": 56,
+   "undated": 20,
+   "printed_by": {
+    "Background": 56
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Balance",
+   "rows": 54,
+   "undated": 20,
+   "printed_by": {
+    "Background": 54
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Judgement",
+   "rows": 54,
+   "undated": 20,
+   "printed_by": {
+    "Background": 54
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Use of assistive devices",
+   "rows": 46,
+   "undated": 20,
+   "printed_by": {
+    "Background": 46
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Appetite",
+   "rows": 46,
+   "undated": 20,
+   "printed_by": {
+    "Background": 46
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Femoral Pulse R",
+   "rows": 30,
+   "undated": 20,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 30
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Unable to assess psychological",
+   "rows": 65,
+   "undated": 19,
+   "printed_by": {
+    "Background": 65
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Unable to assess habits",
+   "rows": 47,
+   "undated": 19,
+   "printed_by": {
+    "Background": 47
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Unable to assess teaching / learning needs",
+   "rows": 65,
+   "undated": 19,
+   "printed_by": {
+    "Background": 65
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Patient valuables",
+   "rows": 35,
+   "undated": 18,
+   "printed_by": {
+    "Background": 35
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Interpreter",
+   "rows": 37,
+   "undated": 18,
+   "printed_by": {
+    "Background": 37
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Flatus",
+   "rows": 49,
+   "undated": 17,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 49
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "MDI #2 Puff",
+   "rows": 42,
+   "undated": 15,
+   "printed_by": {
+    "Vitals": 42
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "No wallet / money",
+   "rows": 50,
+   "undated": 15,
+   "printed_by": {
+    "Background": 50
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "CAM-ICU Inattention",
+   "rows": 32,
+   "undated": 15,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 32
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "CAM-ICU Altered LOC",
+   "rows": 22,
+   "undated": 14,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 22
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Hyaline Casts (Urine)",
+   "rows": 38,
+   "undated": 13,
+   "printed_by": {
+    "Labs": 38
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Incision Dressing #3",
+   "rows": 16,
+   "undated": 11,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 16
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Impaired Skin Length #1",
+   "rows": 16,
+   "undated": 11,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 16
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Impaired Skin Depth #1",
+   "rows": 16,
+   "undated": 11,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 16
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Impaired Skin Width #1",
+   "rows": 16,
+   "undated": 11,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 16
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Small Volume Neb Drug/Dose #1",
+   "rows": 22,
+   "undated": 10,
+   "printed_by": {
+    "Vitals": 22
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Emesis Appearance",
+   "rows": 20,
+   "undated": 10,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 20
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "SBT Started",
+   "rows": 26,
+   "undated": 9,
+   "printed_by": {
+    "Vitals": 26
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Dressing Status #3",
+   "rows": 16,
+   "undated": 9,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 16
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Health Care Proxy",
+   "rows": 19,
+   "undated": 8,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 19
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "OCAT - Saliva secretions, Voice quality",
+   "rows": 17,
+   "undated": 8,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 17
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Dialysis Catheter Dressing Occlusive",
+   "rows": 16,
+   "undated": 6,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 16
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Dialysis Catheter Site Appear",
+   "rows": 16,
+   "undated": 6,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 16
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Stool Guaiac",
+   "rows": 14,
+   "undated": 6,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 14
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Stool Color",
+   "rows": 15,
+   "undated": 6,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 15
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Discharge needs",
+   "rows": 22,
+   "undated": 5,
+   "printed_by": {
+    "Background": 22
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Pronator drift present",
+   "rows": 14,
+   "undated": 5,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 14
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Brachial Pulse R",
+   "rows": 10,
+   "undated": 5,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 10
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Brachial Pulse L",
+   "rows": 10,
+   "undated": 5,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 10
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Social work consult",
+   "rows": 14,
+   "undated": 5,
+   "printed_by": {
+    "Background": 14
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Consults",
+   "rows": 14,
+   "undated": 5,
+   "printed_by": {
+    "Background": 14
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Unable to assess cognitive / perceptual",
+   "rows": 31,
+   "undated": 4,
+   "printed_by": {
+    "Background": 31
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Unable to assess activity / mobility",
+   "rows": 40,
+   "undated": 4,
+   "printed_by": {
+    "Background": 40
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Unable to assess pain",
+   "rows": 31,
+   "undated": 4,
+   "printed_by": {
+    "Background": 31
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Unable to assess nutrition / education",
+   "rows": 40,
+   "undated": 4,
+   "printed_by": {
+    "Background": 40
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "SBT Deferred",
+   "rows": 19,
+   "undated": 4,
+   "printed_by": {
+    "Vitals": 19
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Protein (Urine)",
+   "rows": 45,
+   "undated": 4,
+   "printed_by": {
+    "Labs": 45
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Glucose (Urine)",
+   "rows": 25,
+   "undated": 4,
+   "printed_by": {
+    "Labs": 25
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Creatinine, Urine (Urine)",
+   "rows": 22,
+   "undated": 3,
+   "printed_by": {
+    "Labs": 22
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Granular Casts (Urine)",
+   "rows": 16,
+   "undated": 3,
+   "printed_by": {
+    "Labs": 16
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Protein/Creatinine Ratio (Urine)",
+   "rows": 6,
+   "undated": 3,
+   "printed_by": {
+    "Labs": 6
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Total Protein, Urine (Urine)",
+   "rows": 6,
+   "undated": 3,
+   "printed_by": {
+    "Labs": 6
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Height",
+   "rows": 48,
+   "undated": 2,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 48
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Amphetamine Screen, Urine (Urine)",
+   "rows": 9,
+   "undated": 2,
+   "printed_by": {
+    "Labs": 9
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Barbiturate Screen, Urine (Urine)",
+   "rows": 9,
+   "undated": 2,
+   "printed_by": {
+    "Labs": 9
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Benzodiazepine Screen, Urine (Urine)",
+   "rows": 9,
+   "undated": 2,
+   "printed_by": {
+    "Labs": 9
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Cocaine, Urine (Urine)",
+   "rows": 9,
+   "undated": 2,
+   "printed_by": {
+    "Labs": 9
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Methadone, Urine (Urine)",
+   "rows": 9,
+   "undated": 2,
+   "printed_by": {
+    "Labs": 9
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Opiate Screen, Urine (Urine)",
+   "rows": 9,
+   "undated": 2,
+   "printed_by": {
+    "Labs": 9
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Urine Appearance (Urine)",
+   "rows": 9,
+   "undated": 2,
+   "printed_by": {
+    "Labs": 9
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Urine Color (Urine)",
+   "rows": 9,
+   "undated": 2,
+   "printed_by": {
+    "Labs": 9
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Stool Estimate",
+   "rows": 7,
+   "undated": 2,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 7
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Admit from",
+   "rows": 37,
+   "undated": 1,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 37
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Cuff Volume (mL)",
+   "rows": 7,
+   "undated": 1,
+   "printed_by": {
+    "Vitals": 7
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Cuff Volume/units",
+   "rows": 7,
+   "undated": 1,
+   "printed_by": {
+    "Vitals": 7
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Legal Guardian",
+   "rows": 4,
+   "undated": 1,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 4
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Called Out",
+   "rows": 2,
+   "undated": 1,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 2
+   }
+  },
+  {
+   "source": "LABEVENTS",
+   "item": "Ketone (Urine)",
+   "rows": 19,
+   "undated": 1,
+   "printed_by": {
+    "Labs": 19
+   }
+  },
+  {
+   "source": "CHARTEVENTS",
+   "item": "Stool Consistency",
+   "rows": 15,
+   "undated": 1,
+   "printed_by": {
+    "NursingAssessmentAndNotes": 15
+   }
+  }
+ ]
+}

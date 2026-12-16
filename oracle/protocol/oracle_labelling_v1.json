@@ -1,0 +1,32 @@
+{
+  "name": "official Oracle labelling v1",
+  "written": "2026-11-18",
+  "decided_by": "the author, 2026-11-18: 500 train, all 80 test and 100 validation patients - label fewer train and validation patients so the Vertex credit can also pay agent GPU hours (Compute Engine G4 Spot, RTX PRO 6000; quota granted the same day: GPUs all regions 1, CPUs all regions 48).",
+  "draws": "unchanged: protocol/sampling_v1.json (validation 200 and train 999 drawn and built; this file only says how many of them get Oracle labels). Aliases p001... follow the draw order, so 'the first n' is a simple random subsample.",
+  "oracle": "protocol/oracle_freeze_v1.json",
+  "stage_1": {
+    "order": [
+      "validation p001-p100 (100 x 3 windows)",
+      "test, all 80 patients, all grid windows",
+      "retest, 16 patients",
+      "train p001-p500 (500 x 3 windows)"
+    ],
+    "commands": "bin/annotate_parallel.py --first 100 (validation), no --first (test, retest), --first 500 (train); --backend vertex, flex, --max-eur 210",
+    "amendment_2026-11-18": "Order changed at 19:58 by the author's decision: validation p001-p100 (done), then train p001-p100, then pause, so the LightGBM pipeline can be tried on 100 train patients first. Test (7 of 80 patients done, 6 stopped after their request in flight), retest and train p101-p500 follow on the author's go with runs/official_logs/oracle_stage1_resume.sh; finished chunks are reused. Only the order changes: same patients, same frozen Oracle, same commands."
+  },
+  "stage_2": {
+    "what": "train p501-p1000 and validation p101-p200",
+    "rule": "labelled only from Vertex credit that the agent runs at k = 3 do not need, computed from the RTX PRO 6000 pilot's GPU-minutes per window (IU hours + Spot hours, 30 % buffer); decided on Tue 2026-11-24 so the labels and the LightGBM refit are done before the protocol freeze (Fri 2026-11-27).",
+    "learning_curve": "the LightGBM learning curve on the official labels (250 vs 500 train patients, scored on validation) is reported descriptively; with 100 validation patients it is too imprecise to decide stage 2 on its own."
+  },
+  "why_not_fewer_test": "test (80 x all windows) and retest are the evaluation; only train and validation size trade label cost against LightGBM quality. Learning curve 2026-10-23: within-patient AUROC flat from ~430 windows, pooled +~0.02 per doubling.",
+  "cost_estimate_eur": {
+    "stage_1_realistic": 100,
+    "stage_1_conservative": 135,
+    "stage_2_realistic": 41,
+    "stage_2_conservative": 55
+  },
+  "development_checks": {
+    "validation_retest_2026-11-19": "The Oracle's test-retest on official data, requested on 2026-11-19: validation p001-p100 relabelled once more by the same frozen Oracle (fresh requests, runs/official_v1_val_retest, ~EUR 7). Validation labels are not sealed, so the agreement can be read at once. Not a label set: LightGBM keeps the first labels. The protocol retest (16 test patients) stays as planned and is read after the freeze. Result (2026-11-19, 100 patients, 300 windows, all valid): binary agreement 97.3 %, kappa 0.88 [0.79, 0.95]; three classes 89.7 %, kappa 0.83 [0.76, 0.89] (patient bootstrap, 2,000 draws); deteriorating share 12.3 % vs 14.3 %."
+  }
+}

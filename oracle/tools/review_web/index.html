@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Status Review</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <!-- One icon per kind of finding. Consistency is the point: the same shape
+       always means the same kind of record, so a stay can be scanned. -->
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-4 8a3 3 0 0 0 3 4h6a3 3 0 0 0 3-4l-4-8V3"/><path d="M7 15h10"/></symbol>
+  <symbol id="i-culture" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="10" cy="10" r="1.6"/><circle cx="14.5" cy="13" r="1.2"/><circle cx="11" cy="15" r="1"/></symbol>
+  <symbol id="i-drug" viewBox="0 0 24 24"><path d="M14 4l6 6M17 3l4 4"/><path d="M4 20l9-9 4 4-9 9H4z"/><path d="M9 13l2 2"/></symbol>
+  <symbol id="i-lungs" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M12 8c-1 0-2 1-2 3v3c0 3-1 5-3 5s-3-2-3-5c0-4 2-8 4-9"/><path d="M12 8c1 0 2 1 2 3v3c0 3 1 5 3 5s3-2 3-5c0-4-2-8-4-9"/></symbol>
+  <symbol id="i-procedure" viewBox="0 0 24 24"><path d="M20 4L9 15l-3 3-2-2 3-3L18 2z"/><path d="M4 20h6"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 0 0-6 0 3 3 0 0 0-1 5 3 3 0 0 0 2 5 3 3 0 0 0 5 1z"/><path d="M12 5a3 3 0 0 1 6 0 3 3 0 0 1 1 5 3 3 0 0 1-2 5 3 3 0 0 1-5 1z"/><path d="M12 5v11"/></symbol>
+  <symbol id="i-exam" viewBox="0 0 24 24"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="11" r="2.2"/></symbol>
+  <symbol id="i-output" viewBox="0 0 24 24"><path d="M12 3s5 6 5 10a5 5 0 0 1-10 0c0-4 5-10 5-10z"/><path d="M12 21v-4"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-5 3 10 2-5h7"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+  <symbol id="i-here" viewBox="0 0 24 24"><path d="M6 12h9"/><path d="M12 8l4 4-4 4"/></symbol>
+  <symbol id="i-other" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 9v6"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">SR</span><div><strong>Status Review</strong><span>ICU half-hour assessment</span></div></div>
+  <label class="pick">Patient<select id="patient-select"></select></label>
+  <!-- Developer only: list just the patients labelled by the current prompt and
+       teacher (contract.PROMPT_VERSION, contract.CURRENT_TEACHER), and hide agent
+       runs from an older status prompt. -->
+  <button type="button" class="switch latest" id="sw-latest" role="switch" aria-checked="false" hidden>
+    <span class="track" aria-hidden="true"><span class="knob"></span></span>
+    <span class="switch-label">Latest only</span></button>
+  <div class="counter" id="counter" aria-live="polite"></div>
+  <div class="top-actions">
+    <span id="mode-badge" class="mode-badge"></span>
+    <span id="preview-badge" class="preview-badge" hidden>Preview · not saving</span>
+    <button id="brief-button" class="text-button">Stay brief</button>
+    <button id="synopsis-button" class="text-button" hidden
+      title="The stay, start to finish (the discharge summary), without losing your place">Synopsis</button>
+    <button id="help-button" class="text-button">How to review</button>
+    <button id="orders-button" class="text-button" hidden title="Medication orders as the agent reads them">Orders</button>
+    <!-- Developer switches. Present only under --developer, and never part of a
+         blind review: each saved review records which of them was on. -->
+    <div class="switches" id="switches" hidden>
+      <button type="button" class="switch" id="sw-oracle" role="switch" aria-checked="false"
+        title="Show the hindsight labels the Oracle wrote with the whole stay in view">
+        <span class="track" aria-hidden="true"><span class="knob"></span></span>
+        <span class="switch-label">Hindsight labels</span></button>
+      <button type="button" class="switch" id="sw-agent" role="switch" aria-checked="false"
+        title="Show the blinded agent's assessment, made from the record up to the window edge">
+        <span class="track" aria-hidden="true"><span class="knob"></span></span>
+        <span class="switch-label">Agent assessment</span></button>
+      <button type="button" class="switch" id="sw-ml" role="switch" aria-checked="false"
+        title="Show what the LightGBM trained on the Oracle's labels predicted, from the monitored physiology up to the window edge">
+        <span class="track" aria-hidden="true"><span class="knob"></span></span>
+        <span class="switch-label">ML vitals model</span></button>
+      <button type="button" class="switch" id="sw-phys" role="switch" aria-checked="false" hidden
+        title="Show what the physicians answered on this Oracle check, beside the Oracle's label">
+        <span class="track" aria-hidden="true"><span class="knob"></span></span>
+        <span class="switch-label">Physician answers</span></button>
+      <button type="button" class="switch" id="sw-tool" role="switch" aria-checked="false" hidden
+        title="Show the DeteriorationModel tool's text, as Agent B would read it, in the refit variants A-F">
+        <span class="track" aria-hidden="true"><span class="knob"></span></span>
+        <span class="switch-label">Tool variants</span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <!-- Validation: who the patient is and why they came in, above everything
+       else - what a physician knows before opening the chart. -->
+  <section id="admission" class="admission" aria-label="The patient" hidden></section>
+
+  <!-- Physician validation, when every half hour has both answers. -->
+  <section id="val-done" class="val-done" hidden>
+    <p class="eyebrow">Physician validation</p>
+    <h2>Every half hour is assessed. Thank you.</h2>
+    <p id="val-done-text"></p>
+  </section>
+
+  <!-- Read first, once. Orientation, not assessment. -->
+  <section id="brief" class="brief" hidden>
+    <div class="brief-head">
+      <div><p class="eyebrow">Orientation · written by the model, not verified</p>
+        <h2 id="brief-line"></h2></div>
+      <button id="brief-close" class="primary">Start reviewing →</button>
+    </div>
+    <p id="brief-course" class="brief-course"></p>
+    <div class="brief-cols">
+      <div><h3>Where the trajectory turns</h3><ol id="brief-points" class="brief-points"></ol></div>
+      <div>
+        <h3>Worth following in this patient</h3><ul id="brief-look" class="brief-list"></ul>
+        <h3>Gaps in the record</h3><ul id="brief-caveats" class="brief-list"></ul>
+      </div>
+    </div>
+    <p class="brief-foot">This brief is an unverified model summary, provided so you know
+      where to look. It deliberately contains no direction judgement and no problem list —
+      those are yours to make from the record below.</p>
+  </section>
+
+  <!-- The stay, start to finish: always on screen, never dismissed
+       (2026-09-22). Every window is read against it, so it is not a panel to
+       open on demand. -->
+  <section class="synopsis" id="synopsis" hidden>
+    <div class="syn-head">
+      <div><p class="eyebrow">The stay, start to finish</p>
+        <h2 id="syn-headline"></h2></div>
+    </div>
+    <div class="syn-body" id="syn-body"></div>
+    <p class="syn-source" id="syn-source"></p>
+  </section>
+
+  <section class="strip" id="strip" aria-label="Position of this window in the stay" hidden>
+    <div class="strip-head">
+      <span class="strip-now" id="strip-now"></span>
+      <!-- Oracle check: the span of the stay the timeline shows, kept current as it scrolls -->
+      <span class="strip-view" id="strip-view" aria-live="off"></span>
+      <span class="strip-legend" id="strip-legend"></span>
+    </div>
+    <div class="strip-days" id="strip-days" hidden></div>
+    <div class="strip-rail" id="strip-rail"></div>
+    <div class="strip-axis" id="strip-axis"></div>
+    <div class="strip-events" id="strip-events"></div>
+  </section>
+
+  <div class="workspace" id="workspace" hidden>
+    <section class="timeline-pane" aria-label="Stay timeline">
+      <div class="pane-head">
+        <div><h2>Every half hour of this stay</h2>
+          <p id="ladder-note"></p>
+          <p class="how-to" id="how-to">Read down the stay, then press
+            <b>Review this window</b> on a half hour to assess it.</p></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="ladder-scroll"><div id="ladder" class="ladder"></div></div>
+    </section>
+
+    <!-- Hidden until "Review this window": the timeline is read first, and the
+         question appears for the half hour the reviewer chose. -->
+    <aside class="assessment-pane" id="assessment-pane" aria-label="Clinical assessment" hidden>
+      <div class="assess-sticky">
+        <div class="assessment-head">
+          <div><p class="eyebrow" id="form-mode">Your independent assessment</p>
+            <h2 id="window-title">—</h2>
+            <p id="patient-context" class="ctx"></p></div>
+          <span id="save-state" class="save-state">Not saved</span>
+          <button type="button" id="close-review" class="close-review"
+            title="Close the assessment and go back to reading the stay"
+            aria-label="Close the assessment">&times;</button>
+        </div>
+        <form id="review-form">
+          <!-- Physician validation, step 2: the locked first answer and the
+               agent's assessment, above the second question. -->
+          <div id="val-panel" class="val-panel" hidden></div>
+          <!-- Oracle validation with --view evidence or suggestion: what of the
+               Oracle's answer the physician is given, above the question. -->
+          <div id="ov-support" class="ai-panel ov-support" hidden></div>
+          <section class="question">
+            <div class="question-title"><span class="number" id="q-direction-number">1</span>
+              <h3 id="q-direction-title">How is the patient changing in this half hour?</h3></div>
+            <p class="hint" id="q-direction-hint">One direction, judged across haemodynamics, respiratory,
+              renal/metabolic and neurology. Hover an option for its definition.</p>
+            <div id="direction-choice" class="direction-choice"></div>
+          </section>
+
+          <!-- Oracle check with --time-critical: our 1C, yes or no (exploratory). -->
+          <section class="question" id="q-tc" hidden>
+            <div class="question-title"><span class="number">2</span>
+              <h3>Does the patient need a time-critical intervention now?</h3></div>
+            <p class="hint" id="q-tc-hint">An action that should start within the next hour because delay
+              would plausibly worsen the outcome, and is not already under way at an adequate level.
+              Hover an option for the full definition.</p>
+            <div id="tc-choice" class="direction-choice tc-choice"></div>
+          </section>
+
+          <section class="question" id="q-problems" hidden>
+            <div class="question-title"><span class="number">2</span>
+              <h3>Which acute problems are present?</h3></div>
+            <p class="hint">Active problems and imminent risks supported by this record.
+              Suggestions are a shortcut — your own wording is what is recorded.
+              No citations are asked for.</p>
+            <fieldset class="problem-choice"><legend class="sr-only">Acute problems</legend>
+              <label><input type="radio" name="problem_state" value="present"><span>Problems present</span></label>
+              <label><input type="radio" name="problem_state" value="none"><span>None</span></label>
+              <label><input type="radio" name="problem_state" value="unassessable"><span>Cannot assess</span></label>
+            </fieldset>
+            <div id="problem-editor" hidden>
+              <div id="problem-list"></div>
+              <div class="suggest">
+                <input id="problem-input" type="text" autocomplete="off" maxlength="300"
+                  placeholder="Add a problem — type, or pick a suggestion">
+                <button id="add-problem" type="button" class="secondary">Add</button>
+                <div id="suggest-menu" class="suggest-menu" hidden></div>
+              </div>
+            </div>
+          </section>
+
+          <div class="save-bar">
+            <p id="form-guidance" aria-live="polite"></p>
+            <button id="save" type="submit" class="primary full">Save &amp; next half hour →</button>
+            <p id="saved-message" role="status"></p>
+          </div>
+
+          <!-- Reference, after the reviewer's own answer: the agent, the ML model,
+               then the hindsight Oracle. Only the developer switches show them. -->
+          <p class="ref-divider" id="ref-divider" hidden>For reference &mdash; what the
+            models said about this half hour</p>
+          <div id="agent-panel" class="agent-panel" hidden></div>
+
+          <div id="ml-panel" class="ml-panel" hidden></div>
+
+          <div id="phys-panel" class="phys-panel" hidden></div>
+
+          <div id="tool-panel" class="tool-panel" hidden></div>
+
+          <div id="ai-panel" class="ai-panel" hidden>
+            <p class="ai-panel-head" id="ai-panel-head">What the model said about this half hour
+              <span>read-only &middot; your answers below are recorded separately</span></p>
+            <ul id="ai-domain-list" class="ai-domain-list"></ul>
+            <div id="ai-problems" class="ai-problems"></div>
+          </div>
+
+        </form>
+      </div>
+    </aside>
+    <!-- The right column before a half hour is opened (2026-11-08): "First to review", where the
+         assessment will appear, so opening it moves nothing. -->
+    <aside class="side-dock" id="side-dock" aria-label="Your assessment" hidden></aside>
+  </div>
+</main>
+
+<dialog id="help-dialog" class="help-wide"><div class="dialog-header"><h2>How to review</h2>
+  <button class="close-dialog text-button">Close &times;</button></div>
+  <div class="help-content">
+    <ol class="help-steps">
+      <li id="help-read"><b>Read the stay.</b> The synopsis at the top is the whole admission; below it
+        is every half hour in order, with what was charted in it.</li>
+      <li><b>Press &ldquo;Review this window&rdquo;</b> on a half hour marked <i>to review</i>.
+        The assessment opens beside it.</li>
+      <li id="help-answer"><b>Answer</b> how the patient is changing over that half hour.</li>
+      <li><b>Save &amp; next half hour.</b> Nothing is stored until you save, so read
+        ahead as much as you like.</li>
+    </ol>
+    <div id="help-definitions" class="help-defs"></div>
+    <h3 class="help-h">Good to know</h3>
+    <ul class="help-notes" id="help-notes-main">
+      <li>You judge with hindsight, as RealICU&rsquo;s physicians did: the whole stay is
+        shown, including what happened after the half hour. Notes written after it
+        are marked <i>filed later</i>.</li>
+      <li>A reason is optional &mdash; one line if it helps the next reader.</li>
+      <li>Each saved review is one clinician&rsquo;s annotation; agreement between
+        reviewers is worked out afterwards.</li>
+    </ul>
+  </div></dialog>
+
+<dialog id="dev-dialog" class="dev-dialog">
+  <div class="dialog-header">
+    <h2>What the blinded agent said</h2>
+    <button class="close-dialog text-button">Close &times;</button>
+  </div>
+  <div class="dev-content" id="dev-body"></div>
+</dialog>
+
+<!-- One click to every vital sign (charts) and every lab (cumulative table),
+     opened from the "View all vitals" / "View all labs" button beside the time of
+     any vitals or lab line in the timeline,
+     drawn from the records already on the page: in validation that is the
+     record up to the window edge; elsewhere the whole stay, with the decision
+     time marked and what follows shaded as hindsight. -->
+<dialog id="overview-dialog" class="overview-dialog">
+  <div class="dialog-header ov-head">
+    <h2 id="ov-title">Vitals &amp; labs</h2>
+    <div class="ov-tabs" role="tablist" aria-label="Overview">
+      <button type="button" role="tab" data-ov-tab="vitals">Vitals</button>
+      <button type="button" role="tab" data-ov-tab="labs">Labs</button>
+      <button type="button" role="tab" data-ov-tab="record" title="Vital signs, medication and ventilation on one time axis, as on an anaesthesia record">Record</button>
+      <button type="button" role="tab" data-ov-tab="orders" title="Medication orders - dated without a time, shown once their day is over">Orders</button>
+    </div>
+    <span class="ov-spacer"></span>
+    <!-- Vitals only (2026-10-05): the minute monitor is a view of the vital
+         signs, first in the row, and appears nowhere else as a choice. -->
+    <div class="ov-range" id="ov-range" aria-label="Time range">
+      <button type="button" data-ov-range="mon">Monitor · 1 min</button>
+      <button type="button" data-ov-range="6">Last 6 h</button>
+      <button type="button" data-ov-range="24">Last 24 h</button>
+      <button type="button" data-ov-range="all">All</button>
+    </div>
+    <!-- Record: how many hours the view holds, as Vitals picks its range
+         (2026-11-02, instead of the -/+ zoom); the time line still scrolls. -->
+    <div class="ov-range" id="rec-range" aria-label="Time in view" hidden>
+      <button type="button" data-rec-span="6">Last 6 h</button>
+      <button type="button" data-rec-span="12">Last 12 h</button>
+      <button type="button" data-rec-span="24">Last 24 h</button>
+      <button type="button" data-rec-span="all">All</button>
+    </div>
+    <button class="close-dialog text-button">Close &times;</button>
+  </div>
+  <p class="ov-sub" id="ov-sub"></p>
+  <div class="ov-body" id="ov-body"></div>
+</dialog>
+
+<!-- --study: opens each part of the sitting (practice, block 1, block 2) and
+     says what it is before the first half hour of it. -->
+<dialog id="part-dialog" class="part-dialog">
+  <div class="part-body">
+    <p class="eyebrow" id="part-eyebrow"></p>
+    <h2 id="part-title"></h2>
+    <div id="part-text"></div>
+    <button type="button" id="part-start" class="primary"></button>
+  </div>
+</dialog>
+
+<!-- The stay, start to finish, again from anywhere on the page (2026-11-08) -->
+<dialog id="synopsis-dialog" class="syn-dialog" aria-labelledby="synopsis-dialog-title">
+  <div class="dialog-header"><h2 id="synopsis-dialog-title">The stay, start to finish</h2>
+    <button class="close-dialog text-button">Close &times;</button></div>
+  <div class="syn-dialog-body" id="synopsis-dialog-body"></div>
+</dialog>
+
+<!-- "New patient": shown for a moment when the next half hour belongs to another patient. -->
+<div id="new-patient" class="new-patient" role="status" hidden></div>
+<button type="button" id="jump-todo" class="jump-todo" hidden></button>
+<div id="toast" role="status" class="toast" hidden></div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{
+  "frozen_at": "2026-12-04",
+  "decided_by": "the author, 2026-12-02: every official set is relabelled (the parity Oracle for every official label); 2026-12-03: prompt v9 = v8 with minute blocks of two and a half hours, as the agent reads them; 2026-12-04: freeze the parity Oracle (called v8 at the time = prompt v9) with the test set and rebuild the payloads of all official sets in the parity format, after the parity check on every chart entry and the cuff-edge fix (made before the freeze).",
+  "supersedes": "protocol/oracle_freeze_v1.json for every official label from now on. v1 (prompt v7, payload icu-gold-v2) stays pinned by tests/test_oracle_freeze.py: P01 read v7 labels, and the official_v1_* labels stay as they are, unused for official results.",
+  "why": "Information parity (2026-11-27): the Oracle reads what the agent can read up to each window end, plus hindsight. Any change to prompt, schema, extraction, teacher or tier after this point would leave the relabelled sets inconsistent with each other and with the physician check of the same Oracle (P02 on the v9 labels of the 8 check patients).",
+  "prompt": {
+    "prompt_version": "icu-gold-realicu-1ab-v9",
+    "oracle_variant_env": "ICU_GOLD_ORACLE_VARIANT must be unset",
+    "instructions_sha256": "67dd3e85235f988485d048785dae0cd403d130828cd7e63ac0e2bd9bf30964ab",
+    "verbatim_sections_sha256": "f97f259df092043d34a6399db31edf100ec49ee93bd06610dfda040cba864ff2",
+    "schema_sha256": "2a23b69b9b08f23256667d6b0d6fa1264dea72d7193408ce13b637d9c159467b",
+    "payload_version": "icu-gold-v4",
+    "windows_per_request": 3,
+    "minute_block_minutes": 150,
+    "monitor_view_version": "monitor-view-v1",
+    "differs_from_v7": "prompt: the context paragraph names the monitor half-hour lines, the minute blocks, orders, nursing items, service and admission clock; the notes paragraph (v8); 'two and a half hours' (v9). RealICU 1A/1B verbatim and the answer schema unchanged.",
+    "upstream": "RealICU-Bench prompts/oracle_prompt.py @ 1cc3e3184b9a7a33b3de7c8d57e7404fa1e07083 (1A and 1B verbatim)",
+    "nursing_fragments_sha256": "085e74caf7d662d47b78dc32cba1444393941bf20f938d027ad6e634b3b21d4f",
+    "nursing_fragments": "extract.V4_NURSING_FRAGMENTS / V4_NON_FINDING_FRAGMENTS: the agent's NursingAssessment fragments copied at the freeze (sha256 of json [fragments, non-finding]); before, extract read them from the agent's file at build time",
+    "shared_with_agent": "the concept map (agent/src/mimic_items.py; concept_map_sha256 in every manifest) and the availability rules (agent/src/mimic_availability.py) are read from the agent at build time, as one source for both; an edit there changes the payloads and fails the rebuild test"
+  },
+  "teacher": {
+    "backend": "vertex",
+    "endpoint": "global, publishers/google/models/gemini-3.8-flash (native API, streamed)",
+    "model": "gemini-3.8-flash",
+    "location": "global",
+    "reasoning_effort": "high",
+    "seed": 42,
+    "service_tier": "flex only (decided 2026-12-01, to save cost); bin/annotate_parallel.py refuses standard and every payload version but icu-gold-v4",
+    "data_handling": "project cacheConfig disableCache=true checked before every run; request-response logging off"
+  },
+  "payloads": {
+    "builder": "bin/build_official_v2.py: same patients, aliases and windows as runs/official_v1_<set> (protocol/sampling_v1.json); oversize stays kept and flagged, none dropped",
+    "sets": [
+      "runs/official_v2_train",
+      "runs/official_v2_val",
+      "runs/official_v2_test_agent",
+      "runs/official_v2_test_agent_retest"
+    ],
+    "patients": {
+      "runs/official_v2_train": 999,
+      "runs/official_v2_val": 200,
+      "runs/official_v2_test_agent": 299,
+      "runs/official_v2_test_agent_retest": 20
+    },
+    "extended": "2026-12-08 (protocol/sampling_v1.json decided_by): runs/official_v2_test_agent 100 -> 299 patients (300 drawn, one oversize stay skipped at the draw) by bin/build_official_v2.py --extend - p01-p100 and their Oracle requests untouched, p101-p300 built on their agent windows from runs/official_v1_test and its official_plan.json (official_v1_test_agent, prompt v7, stays at 100). Same frozen Oracle (prompt, schema, teacher, flex, payload icu-gold-v4); the retest stays the same 20. Not a new freeze: only the size of one set changes.",
+    "check_patients": "runs/parity_pilot_v9",
+    "labelling": "protocol/oracle_labelling_v2.json"
+  },
+  "verified": {
+    "on": "2026-12-04",
+    "how": "tests/test_oracle_freeze_v2.py: prompt, schema, teacher and tier identity; every saved payload of the four sets and the 8 check patients reads back to its manifest's payload and prompt hash; with ICU_GOLD_REBUILD_CHECK=1 the first two patients of every set are rebuilt from MIMIC-III and must give the same payload hash.",
+    "parity": "agent/tools/oracle_text_parity_check.py on the 8 check patients, 79 window ends (agent/checks/oracle_text_parity/report.md, 2026-12-04): monitor half-hour lines identical except 61 rhythms stored after the end (Oracle hindsight); own minute blocks 79 of 79 identical; administrations, procedures, cultures, orders and service complete.",
+    "known_asymmetries_at_freeze": [
+      "chart items in the payload the agent does not print yet (157 items, mainly sedation/delirium scores, neurological, respiratory and GI/GU findings, admission history; labs beyond the last six values, outputs per entry, ventilator items before the 26-h table): closed on the agent side, the Oracle payload does not change",
+      "a request holds three windows, so for its later windows the Oracle also reads the minute blocks of the earlier ones",
+      "hindsight by design: everything stored after the window end, including the discharge summary"
+    ]
+  },
+  "validated_on": {
+    "P01": "read v7 labels (oracle_validation_v5_gemini38flex): kappa 0.60 3-class, 0.57 binary; against the v8 parity-pilot labels binary 0.81, kappa 0.62",
+    "P02": "pending: the v9 labels of the 8 check patients (runs/parity_pilot_v9; API about EUR 5, on the author's go)"
+  },
+  "not_frozen_here": "agent prompt and tools, LightGBM, calibration and decision rule: they go into the protocol freeze before the test runs."
+}

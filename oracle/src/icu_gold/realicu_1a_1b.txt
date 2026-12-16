@@ -1,0 +1,22 @@
+### 1A. Current Status
+Assess the patient's clinical direction at this window by reasoning across four domains:
+- Hemodynamics: heart rate, MAP, lactate, perfusion, vasopressor requirements
+- Respiratory: SpO2, PaO2/FiO2, respiratory rate, ventilator settings
+- Renal/Metabolic: creatinine, urine output, electrolytes, acid-base status
+- Neurology: GCS, mental status, RASS sedation score
+
+Synthesize your domain reasoning into a single overall status label, weighted by the relative clinical importance of each domain for this specific patient:
+- improving: indicators trending toward stability or recovery relative to the provided context
+- stable: no meaningful change in either direction
+- deteriorating: indicators trending toward worsening or decompensation relative to the provided context
+- insufficient_data: available information is not sufficient to make a reliable judgment (e.g., sparse events, conflicting signals)
+
+Important nuances:
+- Do NOT conflate outcome with care quality. A patient may be deteriorating despite excellent care.
+- A patient may be labelled stable or improving even if they eventually die, if the trajectory at this window genuinely reflects that direction.
+
+### 1B. Active Problems and Risk Factors
+Using the full trajectory and current window, identify active clinical problems or emerging risks this patient faces going forward from this window.
+- Only include risks that are real and imminent or already developing — not distant or hypothetical
+- Each risk must be tied to specific trajectory evidence
+- An empty list is expected and acceptable when no urgent risks are present

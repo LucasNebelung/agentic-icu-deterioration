@@ -1,0 +1,31 @@
+{
+  "name": "official Oracle labelling v2 (prompt v9, payload icu-gold-v4)",
+  "written": "2026-12-04",
+  "decided_by": "the author, 2026-12-02: every official set is relabelled; 2026-12-04: relabelling on flex, about 1,300 requests, training first because LightGBM and arm B depend on it, test labels stay sealed (v8 as it was called then = the parity Oracle, prompt v9).",
+  "oracle": "protocol/oracle_freeze_v2.json",
+  "draws": "unchanged: protocol/sampling_v1.json; the v2 sets hold the same patients, aliases and windows as the v1 sets (bin/build_official_v2.py). Every set is labelled in full.",
+  "sets": {
+    "runs/official_v2_train": "999 patients x 3 windows, 1 request each: LightGBM training (3-class, threshold by 5-fold patient-grouped CV)",
+    "runs/official_v2_val": "200 x 3: p001-p020 agent validation; all 200 LightGBM's held-out test",
+    "runs/official_v2_test_agent": "299 x the 3 agent windows (100 until 2026-12-08; p101-p300 added, 300 drawn, one oversize stay skipped, sampling_v1.json decided_by, labelled on flex on the author's go of 2026-12-08): the agents' test labels, SEALED until the protocol freeze and the last agent run",
+    "runs/official_v2_test_agent_retest": "20 x 3, fresh requests: Oracle test-retest on test windows, SEALED like the test labels"
+  },
+  "order": [
+    "stage 1: exactly 10 % of each set, first in manifest (= draw) order: train p001-p100, validation p001-p020, test p01-p10, retest 2 (132 requests)",
+    "check the pipeline downstream on stage 1 (LightGBM on the train labels, agent validation on val p001-p020); test and retest labels stay sealed",
+    "stage 2: the rest, train first, then validation, then test + retest"
+  ],
+  "launcher": "runs/official_logs/oracle_v2_relabel.sh (untracked with runs/): stage 1 without argument, stage 2 with 'all'; runs tests.test_oracle_freeze_v2 first, then bin/annotate_parallel.py per set, --parallel 8, flex only, --max-eur 170 (net, counts runs/official_v2_* only)",
+  "start": "only on the author's go. Before: the credit's Restwert (EUR 191.55 on 2026-12-03, expires ~17.12.) and the December Vertex AI spend cap (counts list price without promotion and credit, ~2x the net EUR logged). After ~100 requests compare the Restwert with the logged EUR.",
+  "sealed": "nothing in the launcher reads a label; the cost cap reads token counts only. Test labels are not summarised, counted or opened before unsealing.",
+  "v1_labels": "official_v1_* (prompt v7, payload v2; val p001-p100, train p001-p100, 7 test patients) stay as they are and are not used for official results.",
+  "after_the_run": "Monday afternoon (2026-12-04: everything after the Oracle runs waits for the results): LightGBM on official_v2_train (notebook still points at official_v1_*), agent-side parity fixes, P02 file.",
+  "stage_1_decided_by": "the author, 2026-12-05: label exactly 10 % of each of the four sets first, then check the downstream pipeline on them",
+  "cost_estimate_eur": {
+    "from": "the built prompts (chars/token 1.735 realistic, 1.60 conservative; output 27k + 4.2k per 100k input tokens, +7k conservative; flex net EUR 0.337/1.686 per M; conservative x1.05)",
+    "stage_1_realistic": 11,
+    "stage_1_conservative": 14,
+    "all_realistic": 111,
+    "all_conservative": 138
+  }
+}

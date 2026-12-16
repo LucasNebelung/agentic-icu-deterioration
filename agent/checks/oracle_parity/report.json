@@ -1,0 +1,342 @@
+{
+ "when": "2026-12-07 16:56",
+ "command": "python tools/oracle_parity_check.py ",
+ "windows": {
+  "agent_test_windows_k3": 300,
+  "official_v2_test_agent": {
+   "oracle_windows": 300,
+   "agent_windows_without_oracle_window": 0,
+   "oracle_windows_without_agent_run": 0
+  },
+  "official_v2_test_agent_retest": {
+   "oracle_windows": 60,
+   "agent_windows_without_oracle_window": 240,
+   "oracle_windows_without_agent_run": 0
+  },
+  "val_payload_windows_equal_manifest": 20,
+  "val_patients": 20
+ },
+ "attached": {
+  "validation": {
+   "windows": 60,
+   "from_official_set": 60,
+   "from_other_runs": {}
+  },
+  "test_k3": {
+   "windows": 300,
+   "from_official_set": 300,
+   "from_other_runs": {}
+  }
+ },
+ "question": {
+  "RealICU 1A/1B (verbatim)": {
+   "oracle": true,
+   "agent": true
+  },
+  "OUTPUT_MAPPING": {
+   "oracle": true,
+   "agent": true
+  },
+  "PROBLEM_REPORTING": {
+   "oracle": true,
+   "agent": true
+  },
+  "DOMAIN_REPORTING (agent)": {
+   "oracle": false,
+   "agent": true
+  },
+  "ANSWER_SET, 3 labels (agent)": {
+   "oracle": false,
+   "agent": true
+  },
+  "ORACLE_ANSWER_SET, 4 labels (Oracle)": {
+   "oracle": true,
+   "agent": false
+  }
+ },
+ "record": {
+  "windows": 60,
+  "per_source": {
+   "CHARTEVENTS": {
+    "oracle_readable": 36750,
+    "agent_has_them": 36750,
+    "agent_misses": 0,
+    "agent_reads_before_the_rule": 0,
+    "agent_reads_after_end": 0,
+    "agent_only": 16922
+   },
+   "INPUTEVENTS": {
+    "oracle_readable": 1345,
+    "agent_has_them": 1345,
+    "agent_misses": 0,
+    "agent_reads_before_the_rule": 3,
+    "agent_reads_after_end": 0,
+    "agent_only": 0
+   },
+   "LABEVENTS": {
+    "oracle_readable": 4430,
+    "agent_has_them": 4430,
+    "agent_misses": 0,
+    "agent_reads_before_the_rule": 0,
+    "agent_reads_after_end": 0,
+    "agent_only": 655
+   },
+   "MICROBIOLOGY": {
+    "oracle_readable": 172,
+    "agent_has_them": 172,
+    "agent_misses": 0,
+    "agent_reads_before_the_rule": 0,
+    "agent_reads_after_end": 0,
+    "agent_only": 0
+   },
+   "NOTEEVENTS": {
+    "oracle_readable": 296,
+    "agent_has_them": 296,
+    "agent_misses": 0,
+    "agent_reads_before_the_rule": 0,
+    "agent_reads_after_end": 0,
+    "agent_only": 0
+   },
+   "OUTPUTEVENTS": {
+    "oracle_readable": 667,
+    "agent_has_them": 667,
+    "agent_misses": 0,
+    "agent_reads_before_the_rule": 0,
+    "agent_reads_after_end": 0,
+    "agent_only": 0
+   },
+   "PRESCRIPTIONS": {
+    "oracle_readable": 1214,
+    "agent_has_them": 1214,
+    "agent_misses": 0,
+    "agent_reads_before_the_rule": 0,
+    "agent_reads_after_end": 0,
+    "agent_only": 0
+   },
+   "PROCEDUREEVENTS": {
+    "oracle_readable": 248,
+    "agent_has_them": 248,
+    "agent_misses": 0,
+    "agent_reads_before_the_rule": 0,
+    "agent_reads_after_end": 0,
+    "agent_only": 0
+   },
+   "SERVICES": {
+    "oracle_readable": 69,
+    "agent_has_them": 69,
+    "agent_misses": 0,
+    "agent_reads_before_the_rule": 0,
+    "agent_reads_after_end": 0,
+    "agent_only": 0
+   }
+  },
+  "windows_with": {
+   "CHARTEVENTS": {
+    "oracle_readable": 59,
+    "agent_has_them": 59,
+    "agent_only": 60
+   },
+   "INPUTEVENTS": {
+    "oracle_readable": 57,
+    "agent_has_them": 57,
+    "agent_reads_before_the_rule": 1
+   },
+   "LABEVENTS": {
+    "oracle_readable": 55,
+    "agent_has_them": 55,
+    "agent_only": 33
+   },
+   "MICROBIOLOGY": {
+    "oracle_readable": 53,
+    "agent_has_them": 53
+   },
+   "NOTEEVENTS": {
+    "oracle_readable": 57,
+    "agent_has_them": 57
+   },
+   "OUTPUTEVENTS": {
+    "oracle_readable": 51,
+    "agent_has_them": 51
+   },
+   "PRESCRIPTIONS": {
+    "oracle_readable": 41,
+    "agent_has_them": 41
+   },
+   "PROCEDUREEVENTS": {
+    "oracle_readable": 58,
+    "agent_has_them": 58
+   },
+   "SERVICES": {
+    "oracle_readable": 60,
+    "agent_has_them": 60
+   }
+  },
+  "oracle_only_at_end_by_reason": {
+   "charted after the window end (hindsight)": 49118,
+   "PRESCRIPTIONS: charted before the end, not yet stored or resulted": 1031,
+   "CHARTEVENTS: charted before the end, not yet stored or resulted": 957,
+   "LABEVENTS: charted before the end, not yet stored or resulted": 146,
+   "NOTEEVENTS: charted before the end, not yet stored or resulted": 35,
+   "OUTPUTEVENTS: charted before the end, not yet stored or resulted": 29,
+   "INPUTEVENTS: charted before the end, not yet stored or resulted": 26,
+   "withheld from the agent: Discharge summary": 5,
+   "PROCEDUREEVENTS: charted before the end, not yet stored or resulted": 2,
+   "MICROBIOLOGY: charted before the end, not yet stored or resulted": 1
+  },
+  "agent_only_chart_items": 269,
+  "agent_only_chart_rows_of_items_the_tools_print": 3768,
+  "agent_only_chart_top": [
+   {
+    "item": "Ectopy Type 1",
+    "rows": 844,
+    "windows": 55,
+    "printed_in": 55
+   },
+   {
+    "item": "Less Restrictive Measures",
+    "rows": 488,
+    "windows": 16,
+    "printed_in": 0
+   },
+   {
+    "item": "Assistance Device",
+    "rows": 428,
+    "windows": 57,
+    "printed_in": 0
+   },
+   {
+    "item": "Turn",
+    "rows": 419,
+    "windows": 57,
+    "printed_in": 16
+   },
+   {
+    "item": "Head of Bed",
+    "rows": 407,
+    "windows": 57,
+    "printed_in": 0
+   },
+   {
+    "item": "Activity",
+    "rows": 405,
+    "windows": 57,
+    "printed_in": 25
+   },
+   {
+    "item": "Position",
+    "rows": 398,
+    "windows": 57,
+    "printed_in": 57
+   },
+   {
+    "item": "Activity Tolerance",
+    "rows": 394,
+    "windows": 57,
+    "printed_in": 0
+   },
+   {
+    "item": "Therapeutic Bed",
+    "rows": 313,
+    "windows": 50,
+    "printed_in": 0
+   },
+   {
+    "item": "Education Topic",
+    "rows": 283,
+    "windows": 41,
+    "printed_in": 0
+   },
+   {
+    "item": "Alarms On",
+    "rows": 275,
+    "windows": 58,
+    "printed_in": 0
+   },
+   {
+    "item": "Parameters Checked",
+    "rows": 261,
+    "windows": 58,
+    "printed_in": 0
+   },
+   {
+    "item": "Anti Embolic Device",
+    "rows": 219,
+    "windows": 37,
+    "printed_in": 0
+   },
+   {
+    "item": "Anti Embolic Device Status",
+    "rows": 205,
+    "windows": 37,
+    "printed_in": 0
+   },
+   {
+    "item": "ST Segment Monitoring On",
+    "rows": 195,
+    "windows": 48,
+    "printed_in": 0
+   },
+   {
+    "item": "20 Gauge placed in outside facility",
+    "rows": 185,
+    "windows": 41,
+    "printed_in": 0
+   },
+   {
+    "item": "Skin Temperature",
+    "rows": 183,
+    "windows": 55,
+    "printed_in": 0
+   },
+   {
+    "item": "Skin Condition",
+    "rows": 183,
+    "windows": 55,
+    "printed_in": 0
+   },
+   {
+    "item": "Braden Sensory Perception",
+    "rows": 171,
+    "windows": 55,
+    "printed_in": 0
+   },
+   {
+    "item": "Braden Moisture",
+    "rows": 171,
+    "windows": 55,
+    "printed_in": 0
+   },
+   {
+    "item": "Braden Activity",
+    "rows": 171,
+    "windows": 55,
+    "printed_in": 0
+   },
+   {
+    "item": "Braden Mobility",
+    "rows": 171,
+    "windows": 55,
+    "printed_in": 0
+   },
+   {
+    "item": "Braden Nutrition",
+    "rows": 171,
+    "windows": 55,
+    "printed_in": 0
+   },
+   {
+    "item": "Pressure Reducing Device",
+    "rows": 171,
+    "windows": 28,
+    "printed_in": 0
+   },
+   {
+    "item": "Braden Friction/Shear",
+    "rows": 168,
+    "windows": 55,
+    "printed_in": 0
+   }
+  ],
+  "minutes": 1.1
+ }
+}

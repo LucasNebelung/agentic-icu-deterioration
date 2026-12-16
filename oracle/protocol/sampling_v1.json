@@ -1,0 +1,65 @@
+{
+  "name": "official sampling v1",
+  "written": "2026-11-18",
+  "decided_by": "the author, 2026-11-18: onset rule out; test patients simple random; all Oracle labels first; validation kept (threshold, binary vs 3-class, tool check, agent pilot). Same day, before any label: 80 test patients with 3 agent windows each instead of 60 x 5 (480 instead of 600 agent runs, detectable B-A difference 8.8 vs 8.5 points); then all 80 patients fixed and k = 3/2/1 windows chosen after the RTX pilot (80 x 1 rejected: MDE 13.8 points). 2026-11-20, before any test label was read: test extended from 80 to 100 patients - the first 80 of the same draw and their windows unchanged, p81-p100 added - for power: detectable B-A difference with k = 3/2/1 agent windows 7.9/9.2/12.4 points instead of 8.8/10.3/13.8 (paired McNemar, 20 % discordance, ICC 0.1, power 0.8); 200 rejected (about EUR 120-150 more Oracle cost than the credit holds). The retest was redrawn as 20 of the 100 (no retest label existed yet). 2026-11-20 later (the four roles below): the Oracle labels only the agents' test windows (100 x 3 = 300, one request per patient; runs/official_v1_test_agent), not every grid window - the agents are tested only there, and the saving (~EUR 55-65) goes into training labels. The tool check (LightGBM vs NEWS2, SOFA, APACHE II) runs on the labelled validation patients and on the agent test windows. Training stays at 3 windows per patient: the full 2-hour grid for 1,000 patients would be ~8,000 requests (~EUR 650-800), and the learning curve (LightGBM_Learning_Curve.ipynb) favours more patients over more windows per patient. 2026-11-20 evening: the LightGBM target is fixed as binary - no binary-vs-3-class question (testing a 3-class tool inside the agent would need a second arm B; no GPU budget; validation had shown no gain from 3 classes, AUPRC -0.006). The decision threshold comes from 5-fold patient-grouped cross-validation on the training labels; the 200 validation patients become LightGBM's held-out test (tool check vs the scores); their first 20 are the agents' validation set, where the prompt is changed only for obvious errors. 2026-11-20 later: LightGBM is trained three-class (improving/stable/deteriorating, the Oracle's classes) and evaluated binary only (deteriorating vs rest by P(deteriorating)); replaces 'target fixed as binary'. No binary-vs-3-class comparison on the validation patients (they are LightGBM's test); the preliminary 2026-11-18 run had compared both once on validation p001-p100 (AUPRC difference -0.006, CI across 0), so the choice does not rest on it. 2026-12-08, before any agent ran on a test window and with every test label sealed: test extended from 100 to 300 patients - the first 100 of the same draw, their windows, agent windows and Oracle labels unchanged, p101-p300 added (build_official_sets.py --extend, build_official_v2.py --extend); one added stay exceeded the 900,000-character full-stay prompt and was skipped, not replaced (rule 'oversize', as one training stay), so 299 test patients with 897 agent windows. Why: the agent runs on the agent-validation patients on 2026-12-07 (RTX PRO 6000, 16 runs at once: median 0.5-0.7 min per run with MedGemma 2, 2.5 min with Qwen4; 60 runs in 7.5-12 min) show that GPU time no longer limits the test, and the Oracle labels only the 3 agent windows per patient in one request (EUR 0.084 net measured on the 100 test requests, about EUR 17 for 200 more; credit EUR 81.41 left on 2026-12-08), so the cost reason that rejected 200 on 2026-11-20 no longer holds. Arm B - A on the agent-validation windows was small (Qwen4: +3.3 points binary agreement with the Oracle, 17 % of windows discordant, 20 patients), and at 100 patients the detectable B - A difference (7.9 points) would leave an effect of that size undetectable; at 300 it is 4.6 points (paired McNemar, 20 % discordance, ICC 0.1, power 0.8, alpha 0.05; 5.6 at 200). The staged use of the agent windows (100 x 1, x 2, x 3) is dropped: the agents run all 3 windows of all 300 patients. The Oracle retest stays the 20 patients drawn among the first 100 (labelled, not redrawn). Agent validation (val p001-p020) and every other set are unchanged.",
+  "why_this_file": "Every random choice of the official run is fixed here, with its seed, before any official label exists. bin/build_official_sets.py reads only this file, so the same command always draws the same patients and windows, and the git history shows the draw could not have been repeated until the results looked right.",
+  "pool": "runs/pool_eligible_v7.parquet (3,728 stays, clock screen passed; patient-level split train 2,632 / val 571 / test 525)",
+  "windows": {
+    "grid": "30-minute windows, start at a multiple of 120 min after ICU admission (2-hour stride), ending before death or ICU discharge",
+    "monitored_only": "the bedside monitor covers >= 15 of the 30 minutes (same rule as every earlier round)",
+    "rng": "numpy default_rng([master_seed, stream, icustay_id]) per stay, so adding or removing a patient never changes another patient's windows"
+  },
+  "master_seed": 20261118,
+  "streams": {
+    "draw_test": 1,
+    "draw_val": 2,
+    "draw_train": 3,
+    "windows_val": 4,
+    "windows_train": 5,
+    "agent_windows": 6,
+    "agent_order": 7,
+    "retest": 8
+  },
+  "sets": {
+    "test": {
+      "split": "test",
+      "patients": 300,
+      "windows": "all grid windows",
+      "out": "runs/official_v1_test",
+      "oracle_windows": "the 3 agent windows per patient only (official_plan.json agent_windows), in runs/official_v1_test_agent; the full grid of official_v1_test stays unlabelled (its 7 patients labelled before 2026-11-20 are not used)"
+    },
+    "val": {
+      "split": "val",
+      "patients": 200,
+      "windows": 3,
+      "out": "runs/official_v1_val"
+    },
+    "train": {
+      "split": "train",
+      "patients": 1000,
+      "windows": 3,
+      "out": "runs/official_v1_train"
+    }
+  },
+  "draw": "simple random sample without replacement within the split (a random permutation, the first n taken); no stratification, no exclusion of patients used in development (decided 2026-10-28)",
+  "oversize": "a stay whose full-stay prompt exceeds 900,000 characters is skipped by the builder and listed in the manifest (none in 72 earlier test stays); not replaced",
+  "test_extras": {
+    "agent_windows_per_patient": 3,
+    "agent_windows": "drawn at random from the patient's grid windows (all if fewer than 3); official_plan.json lists them in draw order",
+    "agent_windows_used": "since 2026-12-08: all 3 agent windows of all 300 patients, both arms, in one go (no stages; see decided_by). Until then: all 100 patients, in stages (2026-11-20): first the first window in draw order of every patient (100 x 1, detectable B-A difference 12.4 points), then the second (100 x 2, 9.2), then the third (100 x 3, 7.9); a stage starts only if the remaining GPU budget covers it with a 30 % buffer at the GPU-minutes per window measured so far. The expansion is decided on budget alone: no agent result on a test window is analysed before the last stage has finished, and the analysis uses the largest complete stage. Replaces the 2026-11-18 rule (k = 3/2/1 fixed after the RTX pilot, before any agent sees a test window).",
+    "agent_patient_order": "one random order of the test patients (redrawn over all 300 on 2026-12-08; no agent had run), kept for reporting; the run queue itself goes longest window first, both arms of a window next to each other, and only windows with both arms finished are analysed",
+    "retest_share": 0.2,
+    "retest": "20 of the first 100 test patients at random (drawn 2026-11-20; kept when the set grew to 300 on 2026-12-08, as their windows were already labelled); the Oracle labels their 3 agent windows a second time with the frozen setup, in a separate run directory holding only their payloads (no earlier answers to reuse)",
+    "retest_out": "runs/official_v1_test_agent_retest",
+    "agent_repeat": "the agent's own noise (A' against A, B' against B): each arm runs a second time on the 60 agent windows of the 20 retest patients above, the windows the Oracle labels twice, with the same model and settings, into a separate output folder; no new draw (2026-12-08, before any agent run on a test window; replaces '10 % of the test windows' in the methods draft)"
+  },
+  "sealed": "Test Oracle labels are not summarised, counted or looked at until the protocol freeze (planned 2026-11-27).",
+  "oracle": "protocol/oracle_freeze_v1.json",
+  "label_order": "validation p001-p100 (done), test agent windows, retest, validation p101-p200, then train p101-p999 (train last: if the Vertex credit runs short only train shrinks); bin/annotate_parallel.py stops everything at --max-eur 210 of the EUR 241.96 credit",
+  "roles": {
+    "lightgbm_training": "official_v1_train: 1,000 drawn (999 built), 3 random grid windows each; labelled in stages (p001-p100 done 2026-11-19), up to all 999 as credit allows. Target: trained on the 3 classes, evaluated binary by P(deteriorating) (fixed); threshold on P(deteriorating) from 5-fold patient-grouped cross-validation (out-of-fold predictions, max F1); hyperparameters fixed from development (A3)",
+    "lightgbm_test": "official_v1_val: all 200 patients x 3 windows (p001-p100 labelled; p101-p200 to label): held out from every LightGBM choice; LightGBM vs NEWS2, SOFA, APACHE II",
+    "agent_validation": "official_v1_val p001-p020 (first 20 in draw order, already labelled, 3 windows each): agent pilot in stages 1, 2, 3 windows per patient - GPU minutes, tool-call frequency, prompt fixed only for obvious errors; no test window touched",
+    "agent_test": "official_v1_test: 300 patients (100 until 2026-12-08); the Oracle labels their 3 agent windows (runs/official_v1_test_agent); agents on all 3 windows of all 300 (test_extras.agent_windows_used; stages dropped 2026-12-08); LightGBM alone is compared there too"
+  }
+}
