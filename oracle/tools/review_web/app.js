@@ -121,6 +121,7 @@ async function boot() {
   }
   // ... shown raw, with the Oracle's cited records, or with its suggested label
   S.ovView = session.oracle_validation ? session.oracle_validation.view : null;
+  S.ovBlind = !!(session.oracle_validation && session.oracle_validation.blind);
   // --controls: some suggestions are deliberately wrong, and the physician is told so
   S.ovControls = !!(session.oracle_validation && session.oracle_validation.controls);
   // --time-critical: a second question, our 1C, yes or no (exploratory, 2026-11-04)
@@ -178,7 +179,7 @@ async function boot() {
   }
   $("switches").hidden = !S.developer;
   $("mode-badge").textContent = session.oracle_validation
-    ? `Oracle validation${{ evidence: " · records picked out", suggestion: " · with a suggestion",
+    ? `Oracle validation${{ evidence: " · records picked out", suggestion: "",   // 2026-12-15: the plain name only
       crossover: " · crossover" }[S.ovView] || ""}${
       S.developer ? " · developer" : ""}`
     : S.validation
@@ -802,6 +803,18 @@ function renderRefDivider() {
     .every((id) => $(id).hidden);
 }
 
+// Whether the physician saw the Oracle's label as a suggestion (2026-12-16): a --blind half hour showed
+// only the records, key findings and arguments; other views (evidence, raw) never preselect a label.
+function physShown(a) {
+  if (a.blind) {
+    const why = a.blind_why === "random" ? " (drawn at random)" : a.blind_why === "disputed"
+      ? " (Oracle and second model disagreed)" : a.blind_why === "decoy" ? " (decoy)" : "";
+    return `<strong>No suggestion shown${why}:</strong> records, key findings and arguments only.`;
+  }
+  if (a.view && a.view !== "suggestion" && a.view !== "crossover") return `<strong>No suggestion shown</strong> (view ${esc(a.view)}).`;
+  return `<strong>Suggestion shown:</strong> ${a.changed_from_suggestion ? "changed the Oracle's label." : "kept the Oracle's label."}`;
+}
+
 // Developer, Oracle check: what each physician answered for this half hour, beside the
 // Oracle's label (2026-11-19).
 function renderPhysPanel() {
@@ -822,7 +835,7 @@ function renderPhysPanel() {
       <div class="dhead"><span class="dom">${esc(op)}${a.practice ? " (practice)" : ""}</span>
         ${statusChip(a.label)}
         ${oracle && a.label ? agreeMark(a.label === oracle, `Oracle ${oracle}, ${op} ${a.label}`) : ""}</div>
-      <p class="ai-prob-why">${a.changed_from_suggestion ? "Changed the Oracle's suggestion." : "Kept the Oracle's suggestion."}
+      <p class="ai-prob-why">${physShown(a)}
         ${a.minutes != null ? ` ${esc(a.minutes)} min on this half hour.` : ""}</p>
       ${a.rationale ? `<p class="phys-why">&ldquo;${esc(a.rationale)}&rdquo;</p>`
         : '<p class="ai-none">No reason given.</p>'}</li>`).join("")}</ul>`;
@@ -1177,7 +1190,7 @@ function renderAiPanel() {
 // ---------------------------------------------------------------------------
 const SUPPORT = () => (S.data && S.data.support) || null;
 const citedIds = () => { const s = SUPPORT();
-  return s && !s.missing ? [...new Set([...s.cited, ...(s.tc_cited || [])])] : []; };
+  return s && !s.missing && s.cited ? [...new Set([...s.cited, ...(s.tc_cited || [])])] : []; };
 
 // The cited records laid out the way a chart reads (2026-11-08: the sentences were hard to scan).
 // What was known by the end of the half hour first, what was charted after it below;
@@ -1301,6 +1314,20 @@ function renderSupport() {
     box.hidden = false;
     return;
   }
+  if (s.blind) {
+    // --blind (2026-12-14/15): no suggestion here, said with a short animation so that it is not missed;
+    // the handover and the arguments per answer stay.
+    const findings = s.findings && s.findings.length ? findingsHtml(s.findings) : "";
+    box.innerHTML = `<div class="ov-blind" role="status"><span class="ov-blind-icon" aria-hidden="true">?</span>
+        <div><b>No suggestion for this half hour.</b> Nothing is preselected: read the records and decide the
+          direction yourself. What matters here and what speaks for each answer are below, as everywhere.</div></div>
+      ${findings}`;
+    box.hidden = false;
+    // the animation runs each time a half hour without a suggestion opens
+    const banner = box.querySelector(".ov-blind");
+    banner.classList.remove("ov-blind-go"); void banner.offsetWidth; banner.classList.add("ov-blind-go");
+    return;
+  }
   const n = s.cited.length, after = new Set(s.after);
   // in sentences first, the records one by one underneath (2026-11-08)
   const records = n ? evidenceProse(s.cited, after)
@@ -1372,6 +1399,8 @@ function renderSupportHelp() {
       direction is yours alone. The model read the whole stay in hindsight.</li>`,
   }[S.ovView];
   if (line) $("help-notes-main").insertAdjacentHTML("beforeend", line);
+  if (S.ovBlind) $("help-notes-main").insertAdjacentHTML("beforeend", `<li>Some half hours come
+      <b>without a suggestion</b>: then nothing is preselected and the direction is yours alone.</li>`);
 }
 
 function draftFrom(data) {
@@ -2411,6 +2440,9 @@ function renderForm() {
       : view === "suggestion"
       ? "The suggested answer is preselected; keep it or choose another. "
         + "Hover an option for its definition."
+      : view === "findings"
+      ? "No suggestion for this half hour: nothing is preselected, the direction is yours. "
+        + "Hover an option for its definition."
       : "One direction, judged across haemodynamics, respiratory, renal/metabolic and "
         + "neurology. Hover an option for its definition.";
   if (S.askTc) {
@@ -2982,6 +3014,9 @@ function openOverview(tab, at, section) {
     : `Vitals & labs · ${p.alias}`;
   $("ov-sub").textContent = S.validation
     ? `The record up to ${clock(cut)}, the end of the half hour under assessment — nothing after it.`
+    : ov.tab === "vitals" && ov.range === "mon"
+    ? `The bedside monitor up to ${clock(cut)}, the end of the half hour under assessment. The other views show `
+      + "the whole stay as charted, with everything after it as hindsight."
     : `The whole stay as charted. The dashed line is the decision time (${clock(cut)}); `
       + "everything to the right of it is hindsight.";
   $("overview-dialog").showModal();
@@ -3321,8 +3356,10 @@ function overviewRange(tiles) {
   const first = ts.length ? Math.min(...ts) : cut - 60;
   const last = ts.length ? Math.max(...ts) : cut;
   if (which === "all") return [Math.min(first, cut - 60), S.validation ? cut : Math.max(last, cut)];
-  // The monitor view stops at the edge in every mode: its minutes end there.
-  if (which === "mon") return [cut - 360, cut];
+  // The monitor view stops at the edge in every mode: its minutes end there. Since 2026-12-15 it shows the last 150
+  // minutes, the raw minutes the agent and the Oracle read (monitor_view.RAW_MINUTES), starting at the first
+  // recorded minute when the recording begins later.
+  if (which === "mon") return [Math.min(Math.max(cut - MON_SPAN, ts.length ? first : cut - MON_SPAN), cut - 30), cut];
   const span = which === "6" ? 360 : 1440;
   // Outside validation a quarter of the span past the edge, so the hindsight shows.
   return [cut - span, S.validation ? cut : cut + span / 4];
@@ -3348,13 +3385,33 @@ function tileHtml(tile, index, range) {
     ? `${tile.bp ? "mean: " : ""}median ${fmtNum(sorted[Math.floor(sorted.length / 2)], d)} · ${
         fmtNum(sorted[0], d)}–${fmtNum(sorted[sorted.length - 1], d)} · ${seen.length} readings`
     : seen.length ? "1 reading in this range" : "no reading in this range before the decision time";
-  const statsText = tile.dense ? stats.replace("readings", "minutes") : stats;
+  const statsText = tile.readings
+    ? `${stats.replace(/ · \d+ readings$/, "")} · ${tile.readings.filter((p) => p.t >= range[0] && p.t <= cut).length} cuff readings`
+    : tile.dense ? stats.replace("readings", "minutes") : stats;
+  // The monitor view: how long the value was outside the study's limits in the range shown, as the agent's text
+  // counts it (a cuff pressure by reading, since the monitor holds a cuff value until the next one).
+  const lim = tile.dense && MON_LIMITS[tile.key];
+  let outside = "";
+  const counted = tile.readings
+    ? tile.readings.filter((p) => p.v != null && p.t >= range[0] && p.t <= Math.min(range[1], cut)).map((p) => p.v)
+    : seen;
+  if (lim && counted.length) {
+    const r = counted.map((v) => Math.round(v));
+    const below = lim.lo != null ? r.filter((v) => v < lim.lo).length : 0;
+    const above = lim.hi != null ? r.filter((v) => v > lim.hi).length : 0;
+    const what = lim.lo != null && lim.hi != null ? `outside ${lim.lo}–${lim.hi}`
+      : lim.lo != null ? `below ${lim.lo}` : `above ${lim.hi}`;
+    const unit = tile.key === "nbp" ? "readings" : "min";
+    outside = `<div class="st st-out${below + above ? " is-out" : ""}">${esc(lim.name)} ${what}: ${
+      below + above} of ${counted.length} ${unit}${lim.lo != null && lim.hi != null && below + above
+      ? ` (${below} below, ${above} above)` : ""}</div>`;
+  }
   return `<div class="tile c-${tile.key}">
     <div class="tt"><span class="pl">${esc(tile.label)}${tile.tag ? " " + esc(tile.tag) : ""}</span>
       <span class="pu">${esc(tile.unit)}</span>
       <span class="when">${when != null ? clock(when) : ""}</span></div>
     <div class="big">${big}</div>
-    <div class="st">${statsText}</div>
+    <div class="st">${statsText}</div>${outside}
     <div class="spark" data-spark="${index}"></div>
     ${tile.note ? `<div class="src">${esc(tile.note)}</div>` : ""}</div>`;
 }
@@ -3362,6 +3419,28 @@ function tileHtml(tile, index, range) {
 // The bedside monitor itself, one value per minute over the last six hours before the
 // edge - the stream the agent reads (2026-09-29: the fourth view beside 6 h /
 // 24 h / all). The server sends only minutes before the half hour's end.
+const MON_SPAN = 150;
+
+// The cuff measurements in a held NBP minute stream, as monitor_view.cuff_readings finds them: minutes where the
+// rounded triple changes, changes within 2 minutes being one reading, timed at its first minute, read at its last.
+function cuffReadings(sys, dia, mean) {
+  const by = new Map();
+  for (const [k, l] of [["s", sys], ["d", dia], ["m", mean]]) {
+    for (const p of l) { const r = by.get(p.t) || {}; r[k] = Math.round(p.v); by.set(p.t, r); }
+  }
+  const ts = [...by.keys()].sort((a, b) => a - b), same = (a, b) => a.s === b.s && a.d === b.d && a.m === b.m;
+  const idx = ts.filter((t, i) => i === 0 || !same(by.get(t), by.get(ts[i - 1])));
+  const groups = [];
+  for (const t of idx) {
+    const g = groups[groups.length - 1];
+    if (g && t - g[g.length - 1] <= 2) g.push(t); else groups.push([t]);
+  }
+  return groups.map((g) => ({ t: g[0], v: by.get(g[g.length - 1]).m }));
+}
+// The study's limits, as the agent's Vitals text counts them (monitor_view.LIMITS): minutes outside, values rounded.
+const MON_LIMITS = { hr: { lo: 60, hi: 100, name: "HR" }, spo2: { lo: 94, name: "SpO₂" },
+  abp: { lo: 65, name: "MAP" }, nbp: { lo: 65, name: "MAP" }, rr: { hi: 25, name: "RR" } };
+
 function monitorTiles() {
   const ch = (S.data.monitor && S.data.monitor.channels) || {};
   const pts = (k) => (ch[k] || []).map(([t, v]) => ({ t, v }));
@@ -3373,9 +3452,10 @@ function monitorTiles() {
   for (const [key, tag, s, d, m, what] of [["abp", "ART", "SBP", "DBP", "MAP", "arterial line"],
                                            ["nbp", "NIBP", "NBPS", "NBPD", "NBPM", "non-invasive cuff"]]) {
     const sys = pts(s), dia = pts(d), mean = pts(m);
+    const readings = key === "nbp" ? cuffReadings(sys, dia, mean) : null;
     const lo = new Map(dia.map((p) => [p.t, p.v]));
     const band = sys.filter((p) => lo.has(p.t)).map((p) => ({ t: p.t, hi: p.v, lo: lo.get(p.t) }));
-    add({ key, label: "BP", tag, unit: "mmHg", dense: true, bp: { sys, dia, mean }, band, lines: [mean],
+    add({ key, label: "BP", tag, unit: "mmHg", dense: true, bp: { sys, dia, mean }, band, lines: [mean], readings,
           note: `${what} · band = systolic to diastolic, line = mean` });
   }
   add({ key: "rr", label: "RR", unit: "/min", dense: true, lines: [pts("RESP")] });
@@ -3387,16 +3467,19 @@ function monitorPanel() {
   const cut = S.data.window.end_min, ov = overviewState();
   const tiles = monitorTiles();
   if (!tiles.length) {
-    return `<p class="ov-none">No bedside-monitor recording in the six hours up to ${clock(cut)}.</p>`;
+    return `<p class="ov-none">No bedside-monitor recording in the two and a half hours up to ${clock(cut)}.</p>`;
   }
   const range = overviewRange(tiles);
   ov.tiles = tiles; ov.vrange = range; ov.sparks = [];
   return `<div class="mon">
-    <div class="mhd"><span>Bedside monitor · one value per minute · ${clock(cut - 360)} to ${clock(cut)}</span></div>
+    <div class="mhd"><span>Bedside monitor · one value per minute · ${clock(range[0])} to ${clock(cut)}${
+      range[0] > cut - MON_SPAN ? " (recording starts here)" : " · the last two and a half hours"}</span></div>
     <div class="tiles">${tiles.map((t, i) => tileHtml(t, i, range)).join("")}</div>
     <div class="note">The monitor's own numerics, one value per minute, up to the end of the half hour
-      under assessment - the same stream the agent reads. The large number is the last minute
-      before ${clock(cut)}; hover a trend for the value at that minute.</div></div>`;
+      under assessment - the same stream the agent reads, over the same two and a half hours. The large number is
+      the last minute before ${clock(cut)}; hover a trend for the value at that minute. The dashed line is the
+      limit; below each value, how long it was outside it (heart rate 60–100/min, MAP at least 65 mmHg, SpO₂ at
+      least 94 %, respiratory rate up to 25/min).</div></div>`;
 }
 
 function vitalPanel() {
@@ -3468,6 +3551,13 @@ function drawSpark(el, index, tile, range) {
   for (const v of [vmin, vmax]) {
     s += `<line class="gl" x1="${P.l}" x2="${W - P.r}" y1="${f(Y(v))}" y2="${f(Y(v))}"/>`
       + `<text x="${W - P.r + 5}" y="${f(Y(v) + 3)}">${fmtNum(v, tile.digits)}</text>`;
+  }
+  const lim = tile.dense && MON_LIMITS[tile.key];
+  for (const v of lim ? [lim.lo, lim.hi].filter((x) => x != null && x > y0 && x < y1) : []) {
+    // its number only where it does not sit on the range labels
+    const free = [vmin, vmax].every((g) => Math.abs(Y(g) - Y(v)) > 10);
+    s += `<line x1="${P.l}" x2="${W - P.r}" y1="${f(Y(v))}" y2="${f(Y(v))}" stroke="#ef9a9a" stroke-opacity=".7"
+      stroke-width="1" stroke-dasharray="4 3"/>${free ? `<text x="${W - P.r + 5}" y="${f(Y(v) + 3)}" fill="#ef9a9a">${v}</text>` : ""}`;
   }
   const t0x = 0 > x0 && 0 < x1 ? X(0) : null;
   if (t0x != null) {

@@ -1,6 +1,6 @@
 # LightGBM -> agent input parity
 
-2026-12-06T20:34:18: 100 validation patients, 300 windows, the model's call at t and its three calls before (t-30, t-60, t-90).
+2026-12-09T10:11:40: 100 validation patients, 300 windows, the model's call at t and its three calls before (t-30, t-60, t-90).
 
 | input | used by the model | not in the agent's text |
 |---|---|---|

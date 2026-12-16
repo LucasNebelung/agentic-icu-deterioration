@@ -96,7 +96,9 @@ def load_physician_answers(set_name, dirs=None):
             "label": ps.get("label"), "rationale": ps.get("rationale") or "",
             "changed_from_suggestion": r.get("changed_from_suggestion"),
             "minutes": round(secs / 60, 1) if secs else None,
-            "practice": bool(r.get("practice")), "view": r.get("view"), "written_at": r.get("written_at")}
+            "practice": bool(r.get("practice")), "view": r.get("view"), "written_at": r.get("written_at"),
+            # 2026-12-16: a --blind half hour had no suggestion
+            "blind": bool(r.get("blind")), "blind_why": r.get("blind_why")}
     return out
 
 
@@ -650,6 +652,13 @@ def clean_review(case, window, value, ask_problems=False, ask_time_critical=Fals
     return result
 
 
+#: What the Oracle's task highlights for the physician (2026-12-15).
+TASK_MARKS_V9 = ("Do NOT conflate outcome with care quality. A patient may be deteriorating despite excellent care.",
+                 "A patient may be labelled stable or improving even if they eventually die, if the trajectory at this "
+                 "window genuinely reflects that direction.",
+                 "direction")
+
+
 def oracle_task_v9(task: dict) -> dict:
     """contract.oracle_task's excerpts as the frozen prompt v9 has them, for a set labelled with v9 (the official
     labels, 2026-12-07). Role and RealICU 1A are v7 word for word; only the context paragraph names the nursing
@@ -662,6 +671,9 @@ def oracle_task_v9(task: dict) -> dict:
         if s["key"] == "context":
             s["text"] = " ".join(v9[v9.find("Selected structured observations"):v9.find("## PART 1")].split())
         assert s["text"] and " ".join(s["text"].split()) in whole, f"oracle_task_v9: {s['key']} is not in PROMPT_V9"
+        # 2026-12-15: the word 'direction' and the two nuances on outcome. Whole sentences first, so that the word
+        # inside the second is still found within it.
+        s["marks"] = [m for m in TASK_MARKS_V9 if m in s["text"]]
         assert all(m in s["text"] for m in s["marks"]), f"oracle_task_v9: a highlight of {s['key']} is not in its text"
         sections.append(s)
     return {"prompt_version": oracle_contract.PROMPT_VERSION_V9,
@@ -690,6 +702,18 @@ class Console:
         self.controls = ({(c["alias"], c["window_id"]): c for c in
                           read_json(self.rundir / "controls.json")["controls"]}
                          if getattr(args, "controls", False) else {})
+        #: --blind (2026-12-14): the half hours shown without a suggestion, records only
+        #: (bin/draw_blind_windows.py: where the Oracle and a second labeller disagree), keyed
+        #: (alias, window_id); the practice patient's listed half hours too.
+        self.blind_info = (read_json(self.rundir / "blind.json")
+                           if self.ov and getattr(args, "blind", False) else None)
+        self.blind = set()
+        if self.blind_info:
+            if self.view != "suggestion":
+                raise ValueError("--blind takes half hours out of the suggestion: use it with --view suggestion")
+            self.blind = {(w["alias"], w["window_id"]) for w in self.blind_info["windows"]}
+            if self.ov_practice:
+                self.blind |= {(self.ov_practice["alias"], w) for w in self.blind_info.get("practice_windows") or []}
         #: --time-critical: a second question, our 1C - does the patient need a
         #: time-critical intervention at the end of the half hour, yes or no (exploratory,
         #: 2026-11-04). Scored against the Oracle's actions-variant 1C.
@@ -811,6 +835,8 @@ class Console:
                 source.append(("__view__", self.view))
             if self.controls:
                 source.append(("__controls__", sha((self.rundir / "controls.json").read_bytes())))
+            if self.blind_info:
+                source.append(("__blind__", sha((self.rundir / "blind.json").read_bytes())))
             if self.time_critical:
                 source.append(("__time_critical__", True))
             if self.ov_practice:
@@ -823,7 +849,7 @@ class Console:
         self.records_path = Path(args.out).resolve() / (
             f"oracle_validation_v1_{args.operator}_{self.ov['name']}"
             f"{'' if self.view == 'raw' else '-' + self.view}{'-controls' if self.controls else ''}"
-            f"{'-1c' if self.time_critical else ''}"
+            f"{'-blind' if self.blind_info else ''}{'-1c' if self.time_critical else ''}"
             f"{'-developer' if args.developer else ''}_{self.run_id}.jsonl"
             if self.ov else
             f"validation_v1_{args.operator}_{self.arm}_{self.run_id}.jsonl" if self.validation else
@@ -985,6 +1011,10 @@ class Console:
         """--oracle-validation: what of the Oracle's answer this half hour shows - the session's
         view, or under crossover the condition of the patient's block; the practice patient's
         half hours show what practice.json gives them."""
+        if key in getattr(self, "blind", ()):
+            # --blind (2026-12-15): no suggestion and no record the Oracle picked out, but the handover and the
+            # arguments
+            return "findings"
         if self.view != "crossover":
             return self.view
         alias, wid = key
@@ -1050,8 +1080,8 @@ class Console:
                                      + (status.get("hindsight_or_unknown_availability_ids") or [])),
                        key=lambda i: (when(i) is None, when(i) or 0))
         end = case.windows[wid]["end_min"]
-        out = {"view": view, "cited": cited,
-               "after": [i for i in cited if when(i) is not None and when(i) >= end]}
+        out = ({"view": view, "blind": True} if view == "findings" else
+               {"view": view, "cited": cited, "after": [i for i in cited if when(i) is not None and when(i) >= end]})
         # what matters here, without an assessment: the same in both views, so the crossover's two
         # conditions still differ only by the suggestion
         findings = ((case.key_findings or {}).get("windows") or {}).get(wid)
@@ -1068,7 +1098,7 @@ class Console:
                        rationale=status.get("rationale") or "",
                        domains={d: {"label": v.get("label"), "rationale": v.get("rationale") or ""}
                                 for d, v in (case.labels[wid].get("domain_status") or {}).items()})
-        tc = case.labels[wid].get("time_critical") if self.time_critical else None
+        tc = case.labels[wid].get("time_critical") if self.time_critical and view != "findings" else None
         if tc:
             # 1C the same way: its records for evidence, its answer and reasoning, with the
             # actions it recommended (1D), for a suggestion
@@ -1240,7 +1270,7 @@ class Console:
                                           grid[-1]["end_min"]) if grid else None)
         if self.ov:
             response["sitting_info"] = self.ov_progress(index)
-            if self.view != "raw":
+            if self.ov_view((alias, wid)) != "raw":
                 response["support"] = self.ov_support(alias, wid)
         # Mode is fixed server-side. Query parameters cannot reveal Oracle data.
         if self.args.mode == "assisted":
@@ -1405,6 +1435,10 @@ class Console:
                     record["crossover_row"] = self.ov_row
                 if self.ov_practice:
                     record["practice"] = alias == self.ov_practice_alias
+                if self.blind_info:
+                    record["blind"] = (alias, wid) in self.blind
+                    record["blind_why"] = next((w["why"] for w in self.blind_info["windows"]
+                                                if (w["alias"], w["window_id"]) == (alias, wid)), None)
                 if view != "raw":
                     shown = self.ov_support(alias, wid)
                     record["support_shown"] = {k: shown.get(k) for k in ("cited", "after", "label",
@@ -1490,6 +1524,7 @@ def session_payload(console):
                 "patients": len(console.ov["patients"]),
                 "view": console.view,
                 "controls": bool(console.controls),
+                "blind": bool(getattr(console, "blind_info", None)),
                 "time_critical": console.time_critical,
                 # what the Oracle was asked, word for word (None unless the set's prompt is the one quoted)
                 "task": console.ov_task},
@@ -1700,6 +1735,9 @@ def main():
                         help="With --view suggestion: the half hours in the set's controls.json "
                              "(bin/draw_controls.py) suggest a deliberately wrong label. The "
                              "physicians are told beforehand that some suggestions are wrong.")
+    parser.add_argument("--blind", action="store_true",
+                        help="With --view suggestion: the half hours in the set's blind.json "
+                             "(bin/draw_blind_windows.py) come without a suggestion, records only.")
     parser.add_argument("--arm", choices=tuple(ARM_STEPS),
                         help="With --validation: P = the physician alone, the agent never "
                              "shown; PA = the agent's assessment shown from the start. One "
@@ -1730,8 +1768,13 @@ def main():
         if args.controls and not (args.oracle_validation / "controls.json").exists():
             parser.error(f"{args.oracle_validation.name} has no controls.json; draw them with "
                          "bin/draw_controls.py first")
-    elif args.view or args.controls or args.time_critical:
-        parser.error("--view, --controls and --time-critical belong to --oracle-validation")
+        if args.blind and args.view != "suggestion":
+            parser.error("--blind belongs to --view suggestion")
+        if args.blind and not (args.oracle_validation / "blind.json").exists():
+            parser.error(f"{args.oracle_validation.name} has no blind.json; draw it with "
+                         "bin/draw_blind_windows.py first")
+    elif args.view or args.controls or args.time_critical or args.blind:
+        parser.error("--view, --controls, --blind and --time-critical belong to --oracle-validation")
     if args.validation and (args.developer or args.mode != "independent"
                             or args.windows != "all" or args.ask_problems):
         parser.error("--validation stands alone: no --developer, --mode assisted, "

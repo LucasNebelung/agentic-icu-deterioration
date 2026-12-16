@@ -382,7 +382,8 @@ def init_worker(tmp_root: str):
     extract.monitored_spans = lambda path=None: spans      # cohort selection only; read once
     concepts, _ = extract.load_concepts()
     tools = [m.__name__ for m in mimic_tools.tools_for_arm("A") if m.__name__ != "Finish"]
-    assert len(tools) == 12, tools
+    assert tools == ["Background", "NursingAssessmentAndNotes", "Vitals", "FluidBalance", "Procedures",
+                     "CurrentTherapy", "Labs", "Imaging"], tools          # status-v21 (2026-12-08): eight, was twelve
     scores = _cells(SCORES_NB, [("def per_stay(",), ("CE_ITEMS = dict(",), ("gas = asof(",), ("for w in W.itertuples():",)])
     setup = (_cells(SCORES_NB, [("availability = importlib.util.module_from_spec",)])[0]
              .replace('ROOT / "MIRA_MIMIC_III" / "src"', 'ROOT / "agent" / "src"')

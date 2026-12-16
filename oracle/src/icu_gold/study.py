@@ -413,6 +413,79 @@ def window_labels(run: Path) -> dict:
     return out
 
 
+def draw_blind_windows(set_dir: Path, second: Path, decoys: int = 0, seed: int = 20261214,
+                       practice_windows: tuple = (), per_patient: int = 0) -> dict:
+    """Half hours of an Oracle check shown without a suggestion (``--view suggestion --blind``;
+    2026-12-14): where the set's Oracle and a second labeller ``second`` disagree on the
+    binary label (deteriorating or not). There the physician reads the records only, with no
+    answer preselected and no record the Oracle picked out, so the answer says which labeller a
+    clinician sides with. ``decoys`` adds that many half hours where the two agree, drawn at
+    random, so that a missing suggestion does not by itself say "disputed". ``practice_windows``
+    are half hours of the practice patient shown the same way (never scored), so the physician
+    has seen such a page before patient 1.
+
+    ``second`` holds the second labeller's run of the set's source patients (manifest
+    ``source_alias``). The file names half hours only - no label of either labeller - and is
+    frozen once drawn.
+    """
+    out = set_dir / "blind.json"
+    if out.exists():
+        raise FileExistsError(f"{out} exists; the blind half hours are frozen once drawn")
+    own = window_labels(set_dir)
+    theirs = window_labels(second)
+    manifest = json.loads((set_dir / "manifest.json").read_text())
+    binary = lambda label: label == "deteriorating"
+    study_windows, missing = [], []
+    disputed, agreed = [], []
+    for e in manifest["patients"]:
+        for w in e["study_window_ids"]:
+            key, other = (e["alias"], w), (e.get("source_alias") or e["alias"], w)
+            study_windows.append(key)
+            if key not in own or other not in theirs:
+                missing.append(key)
+            elif binary(own[key]) != binary(theirs[other]):
+                disputed.append(key)
+            else:
+                agreed.append(key)
+    if missing:
+        raise ValueError(f"{len(missing)} half hours lack a label of one labeller, e.g. {missing[:3]}")
+    rng = random.Random(seed)
+    if per_patient:
+        # 2026-12-15: per_patient half hours of every patient
+        # at random, whatever the two labellers say; which of them are disputed is worked out at the analysis
+        chosen = []
+        for e in manifest["patients"]:
+            chosen += [(e["alias"], w) for w in rng.sample(list(e["study_window_ids"]), per_patient)]
+        info = {
+            "version": "icu_gold_oracle_validation_blind_v1", "set": set_dir.name,
+            "created": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
+            "second_labeller_run": second.name, "seed": seed, "per_patient": per_patient,
+            "rule": f"{per_patient} half hour(s) of every patient drawn at random, whatever the two labellers say; shown "
+                    "without a suggestion (nothing preselected, no label, reasoning or record the Oracle picked out; "
+                    "what matters here and what speaks for each answer stay)",
+            "half_hours": len(study_windows), "disputed": None, "decoys": 0,
+            "windows": [{"alias": a, "window_id": w, "why": "random"} for a, w in sorted(chosen)],
+            "practice_windows": list(practice_windows),
+        }
+        out.write_text(json.dumps(info, indent=1))
+        return info
+    chosen_decoys = sorted(rng.sample(agreed, decoys)) if decoys else []
+    info = {
+        "version": "icu_gold_oracle_validation_blind_v1", "set": set_dir.name,
+        "created": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
+        "second_labeller_run": second.name, "seed": seed,
+        "rule": "half hours whose binary label (deteriorating or not) the set's Oracle and the second "
+                "labeller do not share, plus `decoys` drawn at random from those they share; shown "
+                "without a suggestion (records only, nothing preselected, no record the Oracle picked out)",
+        "half_hours": len(study_windows), "disputed": len(disputed), "decoys": len(chosen_decoys),
+        "windows": [{"alias": a, "window_id": w, "why": "disputed"} for a, w in sorted(disputed)]
+                   + [{"alias": a, "window_id": w, "why": "decoy"} for a, w in chosen_decoys],
+        "practice_windows": list(practice_windows),
+    }
+    out.write_text(json.dumps(info, indent=1))
+    return info
+
+
 def draw_controls(set_dir: Path, agree: list[Path], share: float, seed: int) -> dict:
     """Control half hours for an Oracle check shown with suggestions (``--view
     suggestion --controls``): there the suggested label is deliberately wrong, the

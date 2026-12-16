@@ -1,18 +1,18 @@
-# Agent vs Oracle parity - 2026-12-07 16:56
+# Agent vs Oracle parity - 2026-12-09 10:01
 
 `python tools/oracle_parity_check.py `
 
 ## 1 Same windows
 
-- Agent test windows (k = 3): 300
-- official_v2_test_agent: 300 Oracle windows; agent windows without one 0, Oracle windows the agent never runs 0
-- official_v2_test_agent_retest: 60 Oracle windows; agent windows without one 240, Oracle windows the agent never runs 0
+- Agent test windows (k = 3): 897
+- official_v2_test_agent: 897 Oracle windows; agent windows without one 0, Oracle windows the agent never runs 0
+- official_v2_test_agent_retest: 60 Oracle windows; agent windows without one 837, Oracle windows the agent never runs 0
 - Validation: payload windows = manifest windows for 20/20 patients
 
 ## 2 Label attached to the agent's output (status_assessment.oracle_record)
 
 - validation: 60/60 from the official set; other runs: none
-- test_k3: 300/300 from the official set; other runs: none
+- test_k3: 897/897 from the official set; other runs: none
 
 ## 3 Same question
 

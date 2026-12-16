@@ -147,7 +147,7 @@
     const file = {
       format: "status_review_html_answers_v1", set: bundle.set, operator: bundle.operator,
       run_id: bundle.run_id, built_at: bundle.built_at, exported_at: new Date().toISOString(),
-      half_hours: bundle.queue.length, answers,
+      half_hours: bundle.queue.length, blind: !!bundle.blind, answers,
     };
     const blob = new Blob([JSON.stringify(file, null, 1)], { type: "application/json" });
     const a = document.createElement("a");

@@ -1,6 +1,6 @@
 # Oracle -> agent parity on the printed text (every record of the parity payload)
 
-2026-12-08T10:11:21: 8 physician-check patients (parity_pilot_v9), 79 window ends, 115,463 Oracle records readable at those ends (summed over window ends).
+2026-12-09T10:01:14: 8 physician-check patients (parity_pilot_v9), 79 window ends, 115,463 Oracle records readable at those ends (summed over window ends).
 
 | source | printed with its time | printed, not at its time | not printed | not printed by design |
 |---|---|---|---|---|

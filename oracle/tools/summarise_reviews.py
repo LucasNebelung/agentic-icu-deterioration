@@ -283,7 +283,9 @@ def macro_f1(truth: list, pred: list) -> float:
 #: independent of it; the other two are reported apart and never pooled with raw.
 OV_VIEW_TEXT = {"raw": "blind to the Oracle",
                 "evidence": "the Oracle's cited records picked out, no label",
-                "suggestion": "the Oracle's label suggested and preselected"}
+                "suggestion": "the Oracle's label suggested and preselected",
+                # --blind (2026-12-15): no suggestion, nothing preselected; the handover and the arguments per answer
+                "findings": "no suggestion: what matters here and what speaks for each answer only"}
 
 
 def oracle_validation_report(paths: list[Path]) -> None:

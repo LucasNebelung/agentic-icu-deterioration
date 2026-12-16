@@ -44,10 +44,12 @@ def sample_windows() -> pd.DataFrame:
                 for e in p["window_ends_min"]:
                     rows.append(dict(role=role, alias=p["alias"], icustay_id=int(p["icustay_id"]), end_min=int(e)))
     num = lambda a: int(a.split("_")[0][1:])
-    add("official_v1_train", "LightGBM training")
-    add("official_v1_val", "LightGBM test", lambda a: 101 <= num(a) <= 200)
-    add("official_v1_val", "Agent validation", lambda a: num(a) <= 20)
-    add("official_v1_test_agent", "Agent test")
+    # the official_v2 sets (2026-12-09): training and validation hold the same patients and windows as v1; the agent
+    # test grew from 100 to 299 patients on 2026-12-08 (the first 100 unchanged), 897 windows
+    add("official_v2_train", "LightGBM training")
+    add("official_v2_val", "LightGBM test", lambda a: 101 <= num(a) <= 200)
+    add("official_v2_val", "Agent validation", lambda a: num(a) <= 20)
+    add("official_v2_test_agent", "Agent test")
     return pd.DataFrame(rows)
 
 

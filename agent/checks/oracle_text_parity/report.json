@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-08T10:11:21",
+ "checked": "2026-12-09T10:01:14",
  "run": "parity_pilot_v9",
  "patients": 8,
  "counts": {
@@ -72,7 +72,7 @@
    "rows": 2452,
    "undated": 2068,
    "printed_by": {
-    "NursingAssessmentAndNotes": 2394
+    "NursingAssessmentAndNotes": 2392
    }
   },
   {

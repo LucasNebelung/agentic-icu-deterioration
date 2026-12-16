@@ -36,8 +36,10 @@ def main():
     setdir = (a.runs / data["set"]).resolve()
 
     def console_with(view):
+        # --blind (2026-12-14) is part of the run id; the file says whether its console had it
         return console_for(setdir, data["operator"], view, a.out.resolve(),
-                           time_critical=data.get("time_critical", False), controls=data.get("controls", False))
+                           time_critical=data.get("time_critical", False), controls=data.get("controls", False),
+                           blind=bool(data.get("blind", False)) and view == "suggestion")
 
     if "view" in data:
         console = console_with(data["view"])

@@ -1153,6 +1153,90 @@ class OracleValidationTests(unittest.TestCase):
         self.assertIn('3 half hours', out)                             # controls left out
         self.assertIn('P01 kept the suggestion in 3/3', out)
 
+    def test_blind_half_hours_come_without_a_suggestion_where_the_labellers_disagree(self):
+        """--blind (2026-12-14): where the Oracle and a second labeller disagree on the binary label,
+        the half hour shows the records only - nothing of the Oracle on the wire, nothing preselected - and
+        the answer is stamped as blind; the other half hours keep the suggestion. Export and import keep it."""
+        import shutil, subprocess, sys
+        from icu_gold import study
+        second = self.root / 'second'
+        shutil.copytree(self.dir, second)
+        flips = {('v01', 'w00300'): 'improving',        # stable -> improving: 3 classes only, not disputed
+                 ('v02', 'w00300'): 'deteriorating',    # stable -> deteriorating: disputed
+                 ('v03', 'w00270'): 'improving'}        # deteriorating -> improving: disputed
+        for (alias, wid), label in flips.items():
+            f = second / alias / 'annotation_resolved.json'
+            data = json.loads(f.read_text())
+            next(w for w in data['windows'] if w['window_id'] == wid)['patient_status']['label'] = label
+            f.write_text(json.dumps(data))
+        info = study.draw_blind_windows(self.dir, second)
+        self.assertEqual(info['disputed'], 2)
+        self.assertEqual({(w['alias'], w['window_id']) for w in info['windows']},
+                         {('v02', 'w00300'), ('v03', 'w00270')})
+        text = json.dumps(info['windows'])                              # names half hours, never a label
+        for label in ('deteriorating', 'stable', 'improving'):
+            self.assertNotIn(label, text)
+        with self.assertRaises(FileExistsError):
+            study.draw_blind_windows(self.dir, second)
+        with self.assertRaises(ValueError):                              # only out of a suggestion
+            self.view('evidence', blind=True)
+        plain = self.view('suggestion')
+        console = self.view('suggestion', blind=True)
+        self.assertIn('-suggestion-blind_', console.records_path.name)
+        self.assertNotEqual(console.run_id, plain.run_id)
+        truth = {'w00270': 'deteriorating', 'w00300': 'stable'}
+        for index, (alias, wid) in enumerate(console.queue):
+            payload = console.case_payload(index)
+            blind = (alias, wid) in console.blind
+            if blind:
+                self.assertEqual(payload['support'], {'view': 'findings', 'blind': True})   # no key findings in the fixture
+                wire = json.dumps({k: v for k, v in payload.items() if k not in ('labels', 'definitions')})
+                self.assertNotIn('oracle-only', wire)
+            else:
+                self.assertEqual(payload['support']['label'], truth[wid])
+            console.submit({'index': index, 'expected_revision': 0, 'review': {
+                'patient_status': {'label': truth[wid], 'rationale': ''}}})
+        records = [json.loads(x) for x in console.records_path.read_text().splitlines()]
+        for r in records:
+            blind = (r['alias'], r['window_id']) in console.blind
+            self.assertEqual(r['blind'], blind)
+            self.assertEqual(r['view'], 'findings' if blind else 'suggestion')
+            self.assertEqual('changed_from_suggestion' in r, not blind)
+            if blind:                                                     # nothing of the Oracle's answer was shown
+                self.assertFalse({'label', 'cited', 'after'} & set(r['support_shown']))
+            self.assertEqual(r['blind_why'], 'disputed' if blind else None)
+        # the e-mailed file: same payloads, and its answers import into the same records
+        tools = Path(__file__).resolve().parents[1] / 'tools'
+        sys.path.insert(0, str(tools))
+        import export_console_html as export
+        bundle = export.bundle_for(export.console_for(self.dir, 'P02', 'suggestion', self.root / 'unused',
+                                                      blind=True))
+        self.assertTrue(bundle['blind'])
+        session = bundle['values'][bundle['session']]
+        self.assertTrue(session['oracle_validation']['blind'])
+        server = self.view('suggestion', operator='P02', blind=True, out=self.root / 'server_b')
+        self.assertEqual(bundle['run_id'], server.run_id)
+        answers = []
+        for index, (alias, wid) in enumerate(server.queue):
+            body = {'index': index, 'expected_revision': 0,
+                    'review': {'patient_status': {'label': 'stable', 'rationale': ''}}}
+            server.submit(body)
+            answers.append({'index': index, 'alias': alias, 'window_id': wid, 'revision': 1,
+                            'review': body['review'], 'written_at': '2026-12-14T20:00:00Z',
+                            'elapsed_seconds_since_open': 9.0})
+        file = self.root / 'answers_blind.json'
+        file.write_text(json.dumps({'format': 'status_review_html_answers_v1', 'set': 'ov_t', 'operator': 'P02',
+                                    'run_id': bundle['run_id'], 'blind': True, 'answers': answers}))
+        tool = Path(__file__).resolve().parents[1] / 'bin' / 'import_console_answers.py'
+        subprocess.run([sys.executable, str(tool), str(file), '--runs', str(self.root),
+                        '--out', str(self.root / 'imported_b')], check=True, capture_output=True)
+        ours = [json.loads(x) for x in next((self.root / 'imported_b').glob('*.jsonl')).read_text().splitlines()]
+        theirs = [json.loads(x) for x in server.records_path.read_text().splitlines()]
+        timing = {'written_at', 'elapsed_seconds_since_open', 'submitted_via', 'html_built_at',
+                  'html_exported_at', 'rundir'}
+        self.assertEqual([{k: v for k, v in r.items() if k not in timing} for r in ours],
+                         [{k: v for k, v in r.items() if k not in timing} for r in theirs])
+
     def add_time_critical(self):
         """The fixture Oracle as the actions variant answers it: 1C yes on w00270, no on w00300."""
         for alias in ('v01', 'v02', 'v03'):
@@ -1208,7 +1292,7 @@ class OracleValidationTests(unittest.TestCase):
         done = subprocess.run([sys.executable, str(tool), '--operator', 'P01', '--view', 'evidence',
                                '--no-browser'], capture_output=True, text=True)
         self.assertEqual(done.returncode, 2)
-        self.assertIn('--view, --controls and --time-critical belong to --oracle-validation', done.stderr)
+        self.assertIn('--view, --controls, --blind and --time-critical belong to --oracle-validation', done.stderr)
 
     def add_practice(self):
         """A practice patient from another set, as bin/add_oracle_practice.py writes it."""

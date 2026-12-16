@@ -4,6 +4,8 @@ at --cutoff (status_assessment), with nobody on the line and the record cut at t
 
     python src/runs/run_mimic.py <icustay_id> --cutoff 510            # arm A
     python src/runs/run_mimic.py <icustay_id> --cutoff 510 --arm B    # with the deterioration model
+    python src/runs/run_mimic.py <icustay_id> --cutoff 510 --arm R    # ablation: its reading without the explanation
+    python src/runs/run_mimic.py <icustay_id> --cutoff 510 --arm E    # ablation: its explanation only
 
 Fixed, as the thesis describes the runs: the time boundary of the status task (``status_assessment.STATUS_MODE``,
 storage time enforced, no grace), the 30-minute window, 10 replies without a tool call and 30 tool calls before the
@@ -46,6 +48,29 @@ from paths import EVALUABLE_OUTPUTS_DIR, TRACES_DIR  # noqa: E402
 #: The window the status label is about: 30 minutes ending at the cutoff, the Oracle's grid.
 WINDOW_MINUTES = 30
 
+#: The sentence of the DeteriorationModel description (mimic_tools) that announces what its reading holds, as the
+#: official arm-B runs read it in the introduction of the reading (status-v22).
+ANNOUNCE_ALL = ("It returns its probabilities, its call for this half hour and the three before, the signals that "
+                "moved it most, and how well it did on patients it never saw.")
+#: Post hoc ablation (PLAN_ABLATION.md 2.3, 2026-12-11): each arm announces only what it gets; nothing else is reworded.
+ANNOUNCE_READING = ("It returns its probabilities, its call for this half hour and the three before, and how well it "
+                    "did on patients it never saw.")
+ANNOUNCE_EXPLANATION = "It returns the signals that moved it most."
+#: The arms that are shown the deterioration model's reading with the handoff: arm letter -> (the blocks of
+#: mimic_vitals_model.render it gets, the announcing sentence). B is the official arm, the whole reading; R (its
+#: reading without the explanation) and E (the explanation only) are the post hoc ablation (PLAN_ABLATION.md 2.2).
+#: Arm A is shown nothing. The single place the arm letters live: --arm, the file names, the run record and
+#: tools/run_official_agents.py (which reads this dict's keys) follow it, so renaming an arm is one line here.
+READINGS = {
+    "B": (("reading", "explanation", "trust"), ANNOUNCE_ALL),
+    "R": (("reading", "trust"), ANNOUNCE_READING),
+    "E": (("explanation",), ANNOUNCE_EXPLANATION),
+}
+#: arm letter -> the blocks of the reading it is shown
+READING_PARTS = {arm: parts for arm, (parts, _) in READINGS.items()}
+#: Every arm --arm takes (the agent's runs; mimic_tools.ARMS is the physician console's).
+AGENT_ARMS = ("A", *READINGS)
+
 
 def build_planner(client, model: str, routine_prompt: str):
     """The planning call: no tools, and the only call that thinks. ``routine_prompt`` is the status routine."""
@@ -76,9 +101,14 @@ def build_planner(client, model: str, routine_prompt: str):
 from status_assessment import ICU_GOLD_RUNS, clock_hm, oracle_record  # noqa: E402,F401
 
 
-def model_shown(stay_id: int, clock, context) -> str:
+def model_shown(stay_id: int, clock, context, arm: str = "B") -> str:
     """Arm B (status-v22): the deterioration model's reading of the half hour that has just ended, given with the
     handoff - the tool's own description, then what the DeteriorationModel tool returns, word for word.
+
+    Arms R and E (post hoc ablation, 2026-12-11): the same, with only the blocks of READINGS[arm] printed and the
+    description's announcing sentence replaced by the arm's own; arm B's text is the official one. The tool log keeps
+    the model's whole result in every arm (the analysis needs its call and probabilities also where they were not
+    shown); nothing of the log reaches the agent.
 
     Status-v22 (2026-12-08): offered as a tool, MedGemma 2 read it in about
     half of the arm-B validation runs, mostly as one of its last reads, whether it stood last (2026-12-07) or first
@@ -89,12 +119,17 @@ def model_shown(stay_id: int, clock, context) -> str:
     import mimic_tools as tool_models
     import mimic_vitals_model as vitals_model
 
+    parts, announce = READINGS[arm]
     result = vitals_model.assessment(stay_id, clock.context_cutoff)
     clock.record("DeteriorationModel", "deterioration model", clock.context_cutoff, "context" if result else "denied")
-    out = vitals_model.render(result, clock.context_cutoff)
+    out = vitals_model.render(result, clock.context_cutoff, parts)
     context.log("DeteriorationModel", {}, out,
                 data={"kind": "deterioration_model", "shown": "with the handoff", **(result or {})})
     about = " ".join(tool_models.DeteriorationModel.__doc__.split("\n\n", 1)[1].split())
+    if about.count(ANNOUNCE_ALL) != 1:
+        raise AssertionError(f"the DeteriorationModel description holds its announcing sentence "
+                             f"{about.count(ANNOUNCE_ALL)} times, not once: {ANNOUNCE_ALL!r}")
+    about = about.replace(ANNOUNCE_ALL, announce)
     return f"\n\nDecision support: the deterioration model's reading of this half hour. {about}\n\n{out}"
 
 
@@ -155,11 +190,14 @@ async def run_case(
     from mimic_assistants import ICUPhysician, Silence, inline_refs
     from routines_mimic import medical_system_prompt, tool_catalogue
 
-    if arm == "B":
+    if arm not in AGENT_ARMS:
+        raise ValueError(f"arm {arm!r}: use one of {AGENT_ARMS}")
+    if arm in READINGS:
         # Arm B reads one fixed table, the official model's (mimic_vitals_model.PREDICTIONS). Without it the tool
         # could only say it has no reading, so the run would test nothing: stop before anything is spent.
+        # The same for every arm shown the reading (B, and the ablation's R and E).
         if not mimic_vitals_model.PREDICTIONS.exists():
-            raise SystemExit(f"arm B needs the deterioration model's table {mimic_vitals_model.PREDICTIONS} "
+            raise SystemExit(f"arm {arm} needs the deterioration model's table {mimic_vitals_model.PREDICTIONS} "
                              "(lightgbm_deterioration_model/LightGBM_Deterioration_Model.ipynb writes it)")
 
     source = MimicSource()
@@ -220,7 +258,7 @@ async def run_case(
            f"hour from {clock_hm(window_start)} to "
            f"{clock_hm(cutoff)} after ICU admission, assessed at "
            f"its end - improving, stable or deteriorating.")
-    shown = model_shown(stay_id, clock, context) if arm == "B" else ""
+    shown = model_shown(stay_id, clock, context, arm) if arm in READINGS else ""
     opening = (f"{packet.as_text()}{shown}\n\nYou are taking over this patient's care now. Nobody else is on the "
                f"line; you have the record and the reading tools. {ask}")
 
@@ -251,9 +289,11 @@ async def run_case(
             # is planner_tools.
             "tools_offered": [s["function"]["name"] for s in schemas],
             "planner_tools": [t.__name__ for t in agent_tools],
-            "deterioration_model_table": str(mimic_vitals_model.PREDICTIONS) if arm == "B" else None,
+            "deterioration_model_table": str(mimic_vitals_model.PREDICTIONS) if arm in READINGS else None,
             # arm B: the model's reading shown with the handoff (status-v22; status-v21: "tool", listed first)
-            "deterioration_model_given": "shown with the handoff" if arm == "B" else None,
+            "deterioration_model_given": "shown with the handoff" if arm in READINGS else None,
+            # the blocks of the reading the arm was shown (post hoc ablation, 2026-12-11); None in arm A
+            "reading_parts": list(READING_PARTS[arm]) if arm in READINGS else None,
             "status_prompt_provenance": status.verify_upstream(),
             "result_horizon_minutes": clock.result_horizon,
             "lookback_minutes": clock.lookback,
@@ -313,9 +353,10 @@ def main() -> None:
     parser.add_argument("--cutoff", type=int, required=True,
                         help="the END of the window being judged, in minutes from ICU admission "
                              "(Oracle window w00240 is --cutoff 240); on the 30-minute grid")
-    parser.add_argument("--arm", default="A", choices=["A", "B"],
-                        help="A: the eight reading tools. B: the same and the LightGBM deterioration model "
-                             "(DeteriorationModel). The physician console offers the same tools per arm.")
+    parser.add_argument("--arm", default="A", choices=list(AGENT_ARMS),
+                        help="A: the eight reading tools. "
+                             + " ".join(f"{a}: the same, and the LightGBM deterioration model's reading with the "
+                                        f"handoff ({', '.join(parts)})." for a, parts in READING_PARTS.items()))
     # 10 replies without a tool call (MIRA's turns) and 30 tool calls in all, then the forced close (2026-12-03:
     # the default was 12 here and 10 in the batch runners). A run that reads every source once, plans before and
     # after reading and finishes needs about half of 30; 574 development runs used at most 20 (median 16).

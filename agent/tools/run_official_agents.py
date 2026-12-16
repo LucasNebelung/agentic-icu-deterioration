@@ -9,6 +9,11 @@ Development and pilot runs go to validation patients, never to test windows befo
     python tools/run_official_agents.py --set ../oracle/runs/official_v2_val --first 1 --k 1 --dry-run
     VLLM_API_KEY=... python tools/run_official_agents.py --set ../oracle/runs/official_v2_val --first 20 --k 3
 
+Post hoc ablation (PLAN_ABLATION.md, 2026-12-11): arms R (the model's reading without the explanation) and E (the
+explanation only) on the same windows, in their own folder; the arms shown the model are run_mimic.READINGS:
+
+    python tools/run_official_agents.py --k 3 --arms RE --outdir ablation_v1_qwen4 --dry-run
+
 Probe runs of a model (2026-12-07: Qwen4-35B-A3B and MedGemma 2) on chosen validation windows, one folder per model:
 
     VLLM_API_KEY=... python tools/run_official_agents.py --set ../oracle/runs/official_v2_val \
@@ -40,6 +45,7 @@ once, automatically (2026-12-03; the thesis says so in 3.6). The failed attempt'
 twice stays failed and is listed in <outdir>/failed_runs.json, excluded and counted.
 """
 import argparse
+import ast
 import json
 import os
 import re
@@ -71,6 +77,13 @@ parser.add_argument("--dry-run", action="store_true")
 args = parser.parse_args()
 if (args.k is None) == (args.only is None):
     parser.error("give either --k (official and validation runs) or --only (probe runs)")
+# The arms shown the deterioration model's reading (B, and the ablation's R and E): the keys of run_mimic.READINGS,
+# read from its source like the prompt version below, so the arm letters live in one place.
+_tree = ast.parse((PORT / "src/runs/run_mimic.py").read_text())
+SHOWN_ARMS = next(tuple(ast.literal_eval(key) for key in node.value.keys) for node in _tree.body
+                  if isinstance(node, ast.Assign) and [getattr(t, "id", None) for t in node.targets] == ["READINGS"])
+if set(args.arms) - {"A", *SHOWN_ARMS} or len(set(args.arms)) != len(args.arms):
+    parser.error(f"--arms {args.arms}: single letters, each once, of A{''.join(SHOWN_ARMS)}")
 
 args.set = args.set.resolve()
 if args.set.name.startswith("official_v1"):
@@ -170,20 +183,22 @@ print(f"{args.set.name}: " + (f"{len(only)} chosen windows" if only else f"{len(
       + f" x {len(args.arms)} arms = {len(jobs)} runs, {len(jobs) - len(todo)} done, {len(todo)} to run; "
       f"prompt {CURRENT}, model {MODEL} -> {OUT}", flush=True)
 readable = set()
-if "B" in args.arms:      # arm B without a reading would test nothing: check the table covers every B window
+shown = [arm for arm in args.arms if arm in SHOWN_ARMS]
+if shown:      # an arm shown the model without a reading would test nothing: check the table covers every window
+    who = f"arm{'s' if len(shown) > 1 else ''} {', '.join(shown)}"
     if not MODEL_TABLE.exists():
-        sys.exit(f"arm B needs the model table {MODEL_TABLE} (run lightgbm_deterioration_model/LightGBM_Deterioration_Model.ipynb)")
+        sys.exit(f"{who} needs the model table {MODEL_TABLE} (run lightgbm_deterioration_model/LightGBM_Deterioration_Model.ipynb)")
     import pandas as pd
     table = pd.read_parquet(MODEL_TABLE, columns=["alias", "end_min"])
     readable = {(a.split("/")[-1], int(e)) for a, e in zip(table.alias, table.end_min)
                 if a.split("/")[0] == args.set.name}
-    missing = sorted({(a, c) for c, a, arm in jobs if arm == "B"} - readable)
-    print(f"arm B: model table {MODEL_TABLE} covers {len(jobs) // len(args.arms) - len(missing)} of "
+    missing = sorted({(a, c) for c, a, arm in jobs if arm in SHOWN_ARMS} - readable)
+    print(f"{who}: model table {MODEL_TABLE} covers {len(jobs) // len(args.arms) - len(missing)} of "
           f"{len(jobs) // len(args.arms)} windows" + (f"; no reading for {missing[:6]}" if missing else ""), flush=True)
 if args.dry_run:
     for cutoff, alias, arm in todo[:12]:
         print(f"  t={cutoff:5d}  {alias:14s} stay {stay_of[alias]}  arm {arm}"
-              + ("" if arm != "B" else "  (reading)" if (alias, cutoff) in readable else "  (NO reading)"))
+              + ("" if arm not in SHOWN_ARMS else "  (reading)" if (alias, cutoff) in readable else "  (NO reading)"))
     print("  ..." if len(todo) > 12 else "", flush=True)
     sys.exit(0)
 OUT.mkdir(parents=True, exist_ok=True)
@@ -241,7 +256,8 @@ failed_runs = json.loads(FAILED_LIST.read_text()) if FAILED_LIST.exists() else [
 attempts = {}
 started_at, running = time.time(), {}
 say(f"start: {args.set.name}, {len(todo)} runs, {args.parallel} in parallel, "
-    + (f"only {args.only}" if only else f"k={args.k}") + f", hours={args.hours}, model {MODEL}, arm B table {MODEL_TABLE}")
+    + (f"only {args.only}" if only else f"k={args.k}") + f", hours={args.hours}, model {MODEL}, "
+    + (f"{who} table {MODEL_TABLE}" if shown else f"arm B table {MODEL_TABLE}"))
 while todo or running:
     for job, (proc, t0) in list(running.items()):
         if proc.poll() is None:

@@ -56,6 +56,10 @@ BLIND_SPOT = {"official_v2_999train_no_labs_meds": (
     "and 0.49 in cross-validation on its training patients).")}
 #: How many signals the reading lists.
 TOP = 4
+#: The three blocks of the reading after its identity line, in the order render prints them (PLAN_ABLATION.md 2.1):
+#: "reading" = the probabilities, the call and the calls of the half hours before; "explanation" = what moved it most
+#: (the SHAP heading and its signal lines); "trust" = how far to trust it. The official arm B shows all three.
+PARTS = ("reading", "explanation", "trust")
 _WORD = {"det": "deteriorating", "stable": "stable", "imp": "improving"}
 
 
@@ -226,8 +230,17 @@ def _clock(minutes: int) -> str:
     return f"{minutes // 60}:{minutes % 60:02d}"
 
 
-def render(result: Optional[dict], cutoff: int) -> str:
-    """What the agent reads, and the physician sees, in arm B."""
+def render(result: Optional[dict], cutoff: int, parts: tuple = PARTS) -> str:
+    """What the agent reads, and the physician sees, in arm B.
+
+    ``parts`` (post hoc ablation, PLAN_ABLATION.md section 8, 2026-12-11): which of the blocks in :data:`PARTS` are
+    printed after the identity line, which is always printed. The default prints all three and is the text of the
+    official runs, byte for byte (tools/ablation_text_check.py); a block left out takes the blank line before it along.
+    No block is reworded.
+    """
+    unknown = [part for part in parts if part not in PARTS]
+    if unknown:
+        raise ValueError(f"reading parts {unknown}: use some of {PARTS}")
     window = f"{_clock(cutoff - 30)}-{_clock(cutoff)} after ICU admission"
     if not result:
         return (f"**{card()['name']}**\n\nNo reading for the half hour "
@@ -238,19 +251,23 @@ def render(result: Optional[dict], cutoff: int) -> str:
     lines = [
         f"**{model.get('name', A0_CARD['name'])}** (a LightGBM on "
         f"{model.get('inputs', A0_CARD['inputs'])}, up to this moment; it never saw this patient)",
-        "",
-        # 2026-11-22 (E1): probabilities only. Since 2026-12-02 (variant D) the call and the calls of the
-        # half hours before follow when the table stores a call (result["call"], result["history"]).
-        f"Its probabilities for the half hour {window}: "
-        + (f"deteriorating {p['det']:.2f}." if "stable" not in p else
-           f"deteriorating {p['det']:.2f} · stable {p['stable']:.2f} · improving {p['imp']:.2f}."),
     ]
-    if result.get("call"):
-        lines.append(f"Its call for this half hour: **{result['call']}**." + call_rule_text(model))
-    if result.get("history"):
-        lines.append("Its calls for the half hours before: "
-                     + " · ".join(f"{h['window']} {h['call']}" for h in result["history"]) + ".")
-    if result["signals"]:
+    if "reading" in parts:
+        lines += [
+            "",
+            # 2026-11-22 (E1): probabilities only. Since 2026-12-02 (variant D) the call and the calls of the
+            # half hours before follow when the table stores a call (result["call"], result["history"]).
+            f"Its probabilities for the half hour {window}: "
+            + (f"deteriorating {p['det']:.2f}." if "stable" not in p else
+               f"deteriorating {p['det']:.2f} · stable {p['stable']:.2f} · improving {p['imp']:.2f}."),
+        ]
+        if result.get("call"):
+            # call_rule_text is empty for the official model's result (PLAN_ABLATION.md 11.6): kept as run.
+            lines.append(f"Its call for this half hour: **{result['call']}**." + call_rule_text(model))
+        if result.get("history"):
+            lines.append("Its calls for the half hours before: "
+                         + " · ".join(f"{h['window']} {h['call']}" for h in result["history"]) + ".")
+    if result["signals"] and "explanation" in parts:
         # 2026-12-02: plain words, and negative = towards deteriorating (as the labels code it, -1),
         # so the sign is flipped from the SHAP log-odds of deteriorating that the table stores.
         other = "stable" if "stable" in p else "not deteriorating"
@@ -265,6 +282,8 @@ def render(result: Optional[dict], cutoff: int) -> str:
                 value = f": {s['value']:g}" if s["value"] is not None else ""
                 lines.append(f"- {s['signal']} {-s['contribution']:+.2f}, towards {towards} "
                              f"(largest part: {s['feature']}{value})")
+    if "trust" not in parts:
+        return "\n".join(lines)
     calibrated = (" Its probabilities are calibrated on its training patients: of the half hours to which it "
                   "gives a probability of deteriorating of about 0.30, about 3 in 10 were deteriorating."
                   if model.get("calibrated") else "")

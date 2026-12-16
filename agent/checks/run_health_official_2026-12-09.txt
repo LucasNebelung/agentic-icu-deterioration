@@ -1,0 +1,51 @@
+
+== official_v2_qwen4: 1794 runs, failed twice 0, first attempts set aside 0
+   model {'Qwen/Qwen4-35B-A3B-FP8': 1794}; prompt {'status-v22-1ab': 1794}
+ arm A: answered 897/897; Finish refusals per run {0: 780, 1: 112, 2: 5}; recorded with faults 0; stray fields 10; forced close {None: 897}, non-Finish on forced call 0
+   minutes median 2.5 max 7.7; tool calls median 11.0 max 13; distinct reading tools median 8.0 of 8
+   vs Oracle: not shown (test windows, labels sealed)
+   LLM calls 10864, cut at the output limit 2, prompt tokens median 19576.5 max 96289
+ arm B: answered 897/897; Finish refusals per run {0: 797, 1: 97, 2: 2, 3: 1}; recorded with faults 1; stray fields 15; forced close {None: 897}, non-Finish on forced call 0
+   minutes median 2.3 max 7.8; tool calls median 10.0 max 13; distinct reading tools median 8.0 of 8
+   vs Oracle: not shown (test windows, labels sealed)
+   LLM calls 10335, cut at the output limit 1, prompt tokens median 20570.0 max 100109
+
+== official_v2_qwen4_repeat: 120 runs, failed twice 0, first attempts set aside 0
+   model {'Qwen/Qwen4-35B-A3B-FP8': 120}; prompt {'status-v22-1ab': 120}
+ arm A: answered 60/60; Finish refusals per run {0: 57, 1: 3}; recorded with faults 0; stray fields 0; forced close {None: 60}, non-Finish on forced call 0
+   minutes median 2.4 max 5.0; tool calls median 10.0 max 12; distinct reading tools median 8.0 of 8
+   vs Oracle: not shown (test windows, labels sealed)
+   LLM calls 708, cut at the output limit 0, prompt tokens median 18975.0 max 66421
+ arm B: answered 60/60; Finish refusals per run {0: 56, 1: 4}; recorded with faults 0; stray fields 1; forced close {None: 60}, non-Finish on forced call 0
+   minutes median 2.1 max 6.4; tool calls median 10.0 max 12; distinct reading tools median 8.0 of 8
+   vs Oracle: not shown (test windows, labels sealed)
+   LLM calls 690, cut at the output limit 0, prompt tokens median 20856.5 max 67653
+
+== official_v2_medgemma2: 1794 runs, failed twice 0, first attempts set aside 1
+   model {'google/medgemma-2-26B-A4B-it': 1794}; prompt {'status-v22-1ab': 1794}
+ arm A: answered 897/897; Finish refusals per run {0: 713, 1: 183, 3: 1}; recorded with faults 1; stray fields 6; forced close {None: 897}, non-Finish on forced call 0
+   minutes median 1.0 max 27.9; tool calls median 8.0 max 12; distinct reading tools median 6.0 of 8
+   vs Oracle: not shown (test windows, labels sealed)
+   LLM calls 7538, cut at the output limit 9, prompt tokens median 12726.0 max 80436
+ arm B: answered 897/897; Finish refusals per run {0: 689, 1: 204, 2: 4}; recorded with faults 0; stray fields 3; forced close {None: 897}, non-Finish on forced call 0
+   minutes median 0.8 max 18.8; tool calls median 8.0 max 11; distinct reading tools median 6.0 of 8
+   vs Oracle: not shown (test windows, labels sealed)
+   LLM calls 7204, cut at the output limit 8, prompt tokens median 13441.0 max 84494
+
+== official_v2_medgemma2_repeat: 120 runs, failed twice 0, first attempts set aside 0
+   model {'google/medgemma-2-26B-A4B-it': 120}; prompt {'status-v22-1ab': 120}
+ arm A: answered 60/60; Finish refusals per run {0: 46, 1: 13, 3: 1}; recorded with faults 1; stray fields 1; forced close {None: 60}, non-Finish on forced call 0
+   minutes median 0.8 max 4.5; tool calls median 8.0 max 11; distinct reading tools median 6.0 of 8
+   vs Oracle: not shown (test windows, labels sealed)
+   LLM calls 521, cut at the output limit 0, prompt tokens median 13301.0 max 60315
+ arm B: answered 60/60; Finish refusals per run {0: 51, 1: 9}; recorded with faults 0; stray fields 1; forced close {None: 60}, non-Finish on forced call 0
+   minutes median 0.7 max 3.2; tool calls median 7.0 max 10; distinct reading tools median 6.0 of 8
+   vs Oracle: not shown (test windows, labels sealed)
+   LLM calls 478, cut at the output limit 0, prompt tokens median 13501.5 max 54539
+
+== official_v2_qwen4_p90: 180 runs, failed twice 0, first attempts set aside 0
+   model {'Qwen/Qwen4-35B-A3B-FP8': 180}; prompt {'status-v22-1ab': 180}
+ arm A: answered 180/180; Finish refusals per run {0: 167, 1: 13}; recorded with faults 0; stray fields 2; forced close {None: 180}, non-Finish on forced call 0
+   minutes median 2.5 max 5.0; tool calls median 10.0 max 13; distinct reading tools median 8.0 of 8
+   vs Oracle: not shown (test windows, labels sealed)
+   LLM calls 2089, cut at the output limit 0, prompt tokens median 19622.0 max 90927

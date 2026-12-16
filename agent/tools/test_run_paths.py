@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import sys
 import types
 from pathlib import Path
@@ -272,6 +273,75 @@ async def main() -> None:
     notes = mimic_fetch.fetch_free_text(stay, clock, None, None).get("notes") or []
     offsets = [n["offset"] for n in notes if not n.get("prior_admission")]
     expect("its notes are newest first", offsets == sorted(offsets, reverse=True), f"{len(offsets)} notes")
+
+    # 5d. (2026-12-11) The post hoc ablation's arms R (the reading without the explanation) and E (the explanation
+    #     only), PLAN_ABLATION.md 2.3: arm A's tools, the reading with the handoff cut to the arm's blocks. Every path a
+    #     run can take to a model call is exercised - the opening, the planning call, a refused DeteriorationModel
+    #     call, a refused Finish, the wrap-up and the forced close - and no message of any request carries what the
+    #     arm is not shown. The record keeps the model's whole result.
+    import run_mimic
+    leak = {"E": ("probabilit", "Its call", "calls for the half hours", "How far to trust", "AUROC",
+                  "average precision", "calibrated"),
+            "R": ("What moved it most", "SHAP", "Largest part")}
+    signal_line = re.compile(r"^- .+ [+-]\d+\.\d\d, towards ", re.M)
+    b_opening, b_meta = opening, meta
+    partial_finish = json.loads(json.dumps(FINISH_ARGS))
+    partial_finish["status"]["acute_problems"] = [{"problem_key": "test", "rationale": "test"}]
+    expect("arm B's opening holds every string the ablation arms must not (the leak check is not empty)",
+           all(w in b_opening for w in leak["E"] + leak["R"]) and len(signal_line.findall(b_opening)) == 4)
+    b_result = shown[0]["data"]
+    for arm in ("R", "E"):
+        steps = [_msg(tool_calls=[_call("Plan", {"current_understanding": "test"})]),
+                 _msg(content="1. Read Background."),                       # the planning call's answer
+                 _msg(tool_calls=[_call("DeteriorationModel", {})]),
+                 _msg(tool_calls=[_call("Background", {})]),
+                 _msg(tool_calls=[_call(FINISH, partial_finish)]),
+                 _msg(tool_calls=[_call(FINISH, FINISH_ARGS)])]
+        r, s = await scenario(f"arm {arm}", steps, finish_when_forced, arm=arm)
+        rt, st = await scenario(f"arm {arm}, forced close", [], lambda kw: (
+            finish_when_forced(kw) if kw.get("tool_choice") == "required" else _msg(content="I am still thinking.")),
+            arm=arm, max_steps=2)
+        meta = r["metadata"]
+        opening_arm = next(m["content"] for m in r["conversation"]["icu_physician"] if m.get("role") == "user")
+        requests = s.calls + st.calls
+        planning = [c for c in requests if c.get("label") == "planning"]
+        sent = [json.dumps(c.get("messages"), ensure_ascii=False) + json.dumps(c.get("tools")) for c in requests]
+        expect(f"arm {arm}: the run went through planning, a refused model call, a refused Finish and the forced "
+               "close", planning and meta["finished_by_agent"] and len(meta["finish_rejected"]) == 1
+               and rt["metadata"]["forced_finish"] == "step_limit" and rt["metadata"]["answered"]
+               and any(str(m.get("content", "")).startswith("No tool named DeteriorationModel")
+                       for m in r["conversation"]["icu_physician"] if m.get("role") == "tool"),
+               f"{len(planning)} planning calls, forced {rt['metadata']['forced_finish']}")
+        hits = sorted({w for text in sent for w in leak[arm] if w in text})
+        expect(f"arm {arm}: no message of any of its {len(requests)} requests carries what it is not shown",
+               not hits, str(hits))
+        expect(f"arm {arm}: the planning call sees the arm's reading", all(
+            "Decision support" in c["messages"][0]["content"] for c in planning))
+        expect(f"arm {arm}: arm A's tools, the reading with the handoff, its blocks recorded",
+               meta["tools_offered"] == ra["metadata"]["tools_offered"]
+               and meta["deterioration_model_given"] == "shown with the handoff"
+               and meta["reading_parts"] == list(run_mimic.READING_PARTS[arm]), str(meta.get("reading_parts")))
+        expect(f"arm {arm}: the announcing sentence is the arm's own, once",
+               opening_arm.count(run_mimic.READINGS[arm][1]) == 1
+               and run_mimic.ANNOUNCE_ALL not in opening_arm)
+        expect(f"arm {arm}: {'four signal lines' if arm == 'E' else 'no signal line'}",
+               len(signal_line.findall(opening_arm)) == (4 if arm == "E" else 0))
+        logged = [e for e in r["tool_log"] if e["tool"] == "DeteriorationModel"]
+        expect(f"arm {arm}: the record keeps the model's whole result, shown with the handoff",
+               len(logged) == 1 and logged[0]["data"] == b_result and logged[0]["data"]["shown"] == "with the handoff"
+               and logged[0]["data"].get("call") and set(logged[0]["data"]["p"]) == {"det", "stable", "imp"}
+               and len(logged[0]["data"]["signals"]) == 4 and logged[0]["output"] in opening_arm,
+               str(sorted(logged[0]["data"]) if logged else None))
+    expect("arm B's record names all three blocks", b_meta.get("reading_parts") == ["reading", "explanation", "trust"],
+           str(b_meta.get("reading_parts")))
+    unknown = Script([], finish_when_forced)
+    install(unknown)
+    try:
+        await run_mimic.run_case(STAY, CUTOFF, arm="X")
+        refused = False
+    except ValueError:
+        refused = True
+    expect("an unknown arm is refused before any model call", refused and unknown.n == 0)
 
     # 6. Malformed JSON in the tool arguments.
     bad = types.SimpleNamespace(function=types.SimpleNamespace(name="Vitals", arguments="{not json"))

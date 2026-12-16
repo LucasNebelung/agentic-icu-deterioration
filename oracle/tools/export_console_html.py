@@ -72,12 +72,12 @@ BAR_CSS = """
 RETURN_TO = os.environ.get("CONSOLE_RETURN_TO", "")
 
 
-def console_for(setdir: Path, operator: str, view: str, out: Path, time_critical=False, controls=False):
+def console_for(setdir: Path, operator: str, view: str, out: Path, time_critical=False, controls=False, blind=False):
     """The console a physician would get at the server (no --developer, saving on)."""
     args = argparse.Namespace(operator=operator, rundir=setdir, only=None, out=out, mode="independent",
                               windows="all", developer=False, ml_predictions=None, agent_dir=None,
                               ask_problems=False, validation=False, oracle_validation=setdir, view=view,
-                              time_critical=time_critical, controls=controls, study=None, arm=None,
+                              time_critical=time_critical, controls=controls, blind=blind, study=None, arm=None,
                               inspect=False, port=0, no_browser=True)
     return console_mod.Console(setdir, args)
 
@@ -116,7 +116,7 @@ def bundle_for(console, return_to: str = RETURN_TO) -> dict:
     return {
         "format": FORMAT, "set": console.ov["name"], "operator": console.args.operator,
         "run_id": console.run_id, "view": console.view, "time_critical": console.time_critical,
-        "controls": bool(console.controls),
+        "controls": bool(console.controls), "blind": bool(getattr(console, "blind_info", None)),
         "built_at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
         "queue": [list(k) for k in console.queue],
         "navigation": console.navigation(),
@@ -153,6 +153,8 @@ def main():
     p.add_argument("--operators", required=True, help="comma-separated physician ids (one file each)")
     p.add_argument("--view", default="suggestion", choices=("suggestion", "crossover", "raw", "evidence"),
                    help="since 2026-11-09 always the suggestion (6 patients, no crossover); crossover as before")
+    p.add_argument("--blind", action="store_true",
+                   help="with --view suggestion: the half hours of the set's blind.json come without a suggestion")
     p.add_argument("--out", type=Path, default=None, help="folder for the files (default: <set>/html)")
     p.add_argument("--return-to", default=RETURN_TO,
                    help=f"e-mail address the 'all done' window names for the answers file (default {RETURN_TO}; '' for none)")
@@ -160,14 +162,16 @@ def main():
     setdir = a.set.resolve()
     out = (a.out or setdir / "html").resolve()
     out.mkdir(parents=True, exist_ok=True)
+    if a.blind and not (setdir / "blind.json").exists():
+        raise SystemExit(f"{setdir.name} has no blind.json; draw it with bin/draw_blind_windows.py first")
     for operator in a.operators.split(","):
         with tempfile.TemporaryDirectory() as tmp:       # no review file is read or written here
-            console = console_for(setdir, operator, a.view, Path(tmp))
+            console = console_for(setdir, operator, a.view, Path(tmp), blind=a.blind)
             bundle = bundle_for(console, a.return_to)
         target = out / f"StatusReview_{bundle['set']}_{operator}.html"
         target.write_text(html_for(bundle), encoding="utf-8")
         print(f"{operator}: {target}  {target.stat().st_size / 1e6:.1f} MB, {len(bundle['queue'])} half hours, "
-              f"run {bundle['run_id']}")
+              f"run {bundle['run_id']}" + (f", {len(console.blind)} without a suggestion" if a.blind else ""))
 
 
 if __name__ == "__main__":

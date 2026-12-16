@@ -1,16 +1,16 @@
 {
- "when": "2026-12-07 16:56",
+ "when": "2026-12-09 10:01",
  "command": "python tools/oracle_parity_check.py ",
  "windows": {
-  "agent_test_windows_k3": 300,
+  "agent_test_windows_k3": 897,
   "official_v2_test_agent": {
-   "oracle_windows": 300,
+   "oracle_windows": 897,
    "agent_windows_without_oracle_window": 0,
    "oracle_windows_without_agent_run": 0
   },
   "official_v2_test_agent_retest": {
    "oracle_windows": 60,
-   "agent_windows_without_oracle_window": 240,
+   "agent_windows_without_oracle_window": 837,
    "oracle_windows_without_agent_run": 0
   },
   "val_payload_windows_equal_manifest": 20,
@@ -23,8 +23,8 @@
    "from_other_runs": {}
   },
   "test_k3": {
-   "windows": 300,
-   "from_official_set": 300,
+   "windows": 897,
+   "from_official_set": 897,
    "from_other_runs": {}
   }
  },
@@ -337,6 +337,6 @@
     "printed_in": 0
    }
   ],
-  "minutes": 1.1
+  "minutes": 1.0
  }
 }
