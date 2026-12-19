@@ -334,6 +334,76 @@ async def main() -> None:
                str(sorted(logged[0]["data"]) if logged else None))
     expect("arm B's record names all three blocks", b_meta.get("reading_parts") == ["reading", "explanation", "trust"],
            str(b_meta.get("reading_parts")))
+
+    # 5e. (2026-12-18) The post hoc call-rule rerun's arm S: arm B's reading with the call-rule
+    #     sentence decided on 2026-12-07 after the call line, which no official reading carried (PLAN_ABLATION.md
+    #     11.6). The sentence is written out here from the decision, not taken from call_rule_text. The same run path
+    #     as R and E; every request carries the sentence once, arm B carries none, the record keeps the result as run.
+    import mimic_vitals_model
+    sentence = (" The call is the class it scores highest before calibration: it was trained with the deteriorating "
+                "half hours weighted about twice as high as the others, so it may call deteriorating where the "
+                "probabilities above make another class more likely.")
+    call_line = f"Its call for this half hour: **{b_result['call']}**."
+    expect("arm B carries no call-rule sentence (the official text, as run), and one call line",
+           sentence.strip() not in b_opening and b_opening.count(call_line) == 1
+           and sentence.strip() not in shown[0]["output"])
+    rb, sb = await scenario("arm B, first request", [_msg(tool_calls=[_call(FINISH, FINISH_ARGS)])],
+                            finish_when_forced, arm="B")
+    steps = [_msg(tool_calls=[_call("Plan", {"current_understanding": "test"})]),
+             _msg(content="1. Read Background."),                       # the planning call's answer
+             _msg(tool_calls=[_call("DeteriorationModel", {})]),
+             _msg(tool_calls=[_call("Background", {})]),
+             _msg(tool_calls=[_call(FINISH, partial_finish)]),
+             _msg(tool_calls=[_call(FINISH, FINISH_ARGS)])]
+    r, s = await scenario("arm S", steps, finish_when_forced, arm="S")
+    rt, st = await scenario("arm S, forced close", [], lambda kw: (
+        finish_when_forced(kw) if kw.get("tool_choice") == "required" else _msg(content="I am still thinking.")),
+        arm="S", max_steps=2)
+    meta = r["metadata"]
+    opening_s = next(m["content"] for m in r["conversation"]["icu_physician"] if m.get("role") == "user")
+    requests = s.calls + st.calls
+    planning = [c for c in requests if c.get("label") == "planning"]
+    expect("arm S: the run went through planning, a refused model call, a refused Finish and the forced close",
+           planning and meta["finished_by_agent"] and len(meta["finish_rejected"]) == 1
+           and rt["metadata"]["forced_finish"] == "step_limit" and rt["metadata"]["answered"]
+           and any(str(m.get("content", "")).startswith("No tool named DeteriorationModel")
+                   for m in r["conversation"]["icu_physician"] if m.get("role") == "tool"),
+           f"{len(planning)} planning calls, forced {rt['metadata']['forced_finish']}")
+    expect("arm S: its opening is arm B's with the sentence after the call line, nothing else changed",
+           opening_s == b_opening.replace(call_line, call_line + sentence, 1) and opening_s != b_opening)
+    counts = [json.dumps(c.get("messages"), ensure_ascii=False).count(sentence.strip()) for c in requests]
+    expect(f"arm S: each of its {len(requests)} requests carries the sentence once, the planning call included",
+           counts and all(k == 1 for k in counts) and all("Decision support" in c["messages"][0]["content"]
+                                                          for c in planning), str(counts))
+    first_s, first_b = s.calls[0], sb.calls[0]
+    expect("arm S: its first request is arm B's but for the sentence: system prompt, tool schemas, settings",
+           first_s["messages"][0] == first_b["messages"][0]
+           and json.dumps(first_s.get("tools"), sort_keys=True) == json.dumps(first_b.get("tools"), sort_keys=True)
+           and {k: v for k, v in first_s.items() if k not in ("messages",)}
+           == {k: v for k, v in first_b.items() if k not in ("messages",)}
+           and first_s["messages"][1]["content"] == first_b["messages"][1]["content"].replace(
+               call_line, call_line + sentence, 1),
+           str(sorted(k for k in first_s if first_s.get(k) != first_b.get(k))))
+    expect("arm S: arm A's tools, the reading with the handoff, its blocks recorded",
+           meta["tools_offered"] == ra["metadata"]["tools_offered"]
+           and meta["deterioration_model_given"] == "shown with the handoff"
+           and meta["reading_parts"] == ["reading", "explanation", "trust", "call_rule"]
+           and meta["reading_parts"] == list(run_mimic.READING_PARTS["S"]), str(meta.get("reading_parts")))
+    expect("arm S: arm B's announcing sentence, once; four signal lines",
+           opening_s.count(run_mimic.ANNOUNCE_ALL) == 1 and len(signal_line.findall(opening_s)) == 4)
+    logged = [e for e in r["tool_log"] if e["tool"] == "DeteriorationModel"]
+    expect("arm S: the record keeps the model's whole result as run (no call rule added to it), its reading with the "
+           "sentence", len(logged) == 1 and logged[0]["data"] == b_result and "call_rule" not in logged[0]["data"]["model"]
+           and logged[0]["data"]["shown"] == "with the handoff"
+           and logged[0]["output"] == shown[0]["output"].replace(call_line, call_line + sentence, 1),
+           str(len(logged)))
+    try:
+        mimic_vitals_model.render(b_result, CUTOFF, ("reading", "nonsense"))
+        refused = False
+    except ValueError:
+        refused = True
+    expect("render refuses a part it does not know; its default is the official text",
+           refused and mimic_vitals_model.render(b_result, CUTOFF) == shown[0]["output"])
     unknown = Script([], finish_when_forced)
     install(unknown)
     try:

@@ -56,12 +56,15 @@ of every later (post hoc) step is `oracle/protocol/bsc_freeze_2026-12-08.md`.
 | tag | what it is |
 |---|---|
 | `bsc-freeze-2026-12-08` | The code at the freeze, before the test labels were unsealed (development repository: commit `ddfa261`) |
-| `bsc-submission` | The code as submitted: the freeze plus the post hoc analyses and the physician check added after the unsealing |
+| `bsc-submission` | The code as submitted: the freeze plus what was added after the unsealing (the post hoc analyses, the ablation of the model's reading, the rerun of arm B, the physician check) |
 
 The pre-specified analysis, `results/official_analysis.py`, was committed after the freeze and before the unsealing
 (development repository: tag `bsc-analysis-2026-12-09`, commit `a9952ef`, SHA-256 `723f006e…` as recorded in the
 protocol). Its code is in `bsc-submission` unchanged; two of its comments were edited for publication (see below), so
 the published file has a different hash.
+
+Other tags and commits named in the protocol (for example `bsc-callrule-2026-12-18`) belong to the development
+repository.
 
 The thesis was developed in a private repository. This public repository was created for the submission without that
 history. Each tag holds the tree of the matching development commit, limited to the four folders above and prepared
@@ -141,13 +144,24 @@ in its usage line (usually the repository root or `agent/`).
    runs take the 60 windows of the 20 Oracle-retest patients (`--only alias:cutoff,...`) into
    `official_v2_<llm>_repeat`. The p90 sensitivity run is arm A only: `MIRA_AVAILABILITY_QUANTILE=p90` with
    `--first 60 --arms A`.
+
+   Two sets of runs were added after the unsealing, with the same settings as the official runs of each LLM:
+   - **The rerun of arm B** (`--arms S --outdir callrule_v1_<llm>`). A code error had left one sentence, on how the
+     model makes its call, out of the reading in the official arm B. Arm S is arm B with that sentence. In the thesis,
+     Agent A is the official arm A and Agent B is arm S; the official arm B is reported in the appendix.
+   - **The ablation of the model's reading** (`--arms RE`). Arm R gets the reading without the explanation (Agent P in
+     the thesis), arm E the explanation only. Folders: `ablation_v2_qwen4` and `ablation_v1_medgemma2`.
+
+   `tools/ablation_text_check.py` and `tools/callrule_payload_check.py` check what these arms are sent.
 8. **Leakage and parity checks**, from `agent/`, with `.venv-wfdb/bin/python`: `tools/leakage_audit.py`,
    `tools/canary_test.py`, `tools/oracle_parity_check.py`, `tools/oracle_text_parity_check.py` and
    `tools/lgbm_input_parity_check.py`. The run records are checked with `checks/clock_audit_run_records_2026-12-09.py`.
    `agent/checks/` holds the recorded results.
 9. **Analysis.** `agent/.venv-wfdb/bin/python results/official_analysis.py --unseal` computes the pre-specified
-   results; it refuses test folders without `--unseal`. The post hoc analyses are `results/posthoc_*.py`; each one
-   names its protocol row. `results/Results_Figures.ipynb` draws the figures.
+   results; it refuses test folders without `--unseal`. `results/posthoc_callrule_analysis.py --after-last-run` runs
+   the same analysis with arm S as Agent B, and `results/posthoc_callrule_dependents.py --after-last-run` repeats the
+   further analyses that rest on Agent B. The post hoc analyses are `results/posthoc_*.py`; each one names its
+   protocol row. `results/Results_Figures.ipynb` draws the figures.
 10. **Physician check of the Oracle.** `oracle/bin/build_oracle_validation.py` draws the set,
     `oracle/tools/label_review_gui.py` opens the console, `oracle/tools/export_console_html.py` writes it as a
     single HTML file, and `oracle/tools/summarise_reviews.py` computes the agreement.
@@ -178,7 +192,9 @@ The published trees differ from the development repository only in these points:
   - recorded checks that contain patient-level rows (the canary reports in `agent/checks/canary/`);
   - `oracle/checks/` (checks of earlier development backends and prompts);
   - eleven development scripts that no step above uses (pilots, comparisons of development runs, a superseded table
-    script and an earlier physician tool).
+    script and an earlier physician tool);
+  - `results/posthoc_callrule_vs_b.py`, an internal check that the protocol names and the thesis does not report, and
+    its values.
 - **Notebooks:** outputs are cleared, because the notebooks print patient-level rows while they run.
 - **Paths:** absolute local paths are replaced by the environment variables above (with the author's layout as the
   default) or by paths relative to the repository.
@@ -195,7 +211,8 @@ The published trees differ from the development repository only in these points:
 
 These edits touch comments, docstrings, file paths and a few printed texts (help texts, a note written into a run
 manifest, one caption of the review console). No computation is changed. Files with edited text have hashes that
-differ from those of the development commits.
+differ from those of the development commits. `results/posthoc_callrule_analysis.py` checks the hash of
+`results/official_analysis.py`; the published copy accepts the hash of the published file as well.
 
 ## Licence
 

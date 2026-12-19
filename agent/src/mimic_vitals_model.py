@@ -60,6 +60,12 @@ TOP = 4
 #: "reading" = the probabilities, the call and the calls of the half hours before; "explanation" = what moved it most
 #: (the SHAP heading and its signal lines); "trust" = how far to trust it. The official arm B shows all three.
 PARTS = ("reading", "explanation", "trust")
+#: Post hoc rerun (2026-12-18): the call-rule sentence of call_rule_text,
+#: decided on 2026-12-07 and shown in none of the official readings, because the result's model entry lacks the card's
+#: call rule and class weights (PLAN_ABLATION.md 11.6). A part only arm S names: it is not in PARTS, so the default
+#: text, and with it arm B and every arm of the official runs and the ablation, stays the same byte for byte
+#: (tools/ablation_text_check.py).
+CALL_RULE = "call_rule"
 _WORD = {"det": "deteriorating", "stable": "stable", "imp": "improving"}
 
 
@@ -236,11 +242,12 @@ def render(result: Optional[dict], cutoff: int, parts: tuple = PARTS) -> str:
     ``parts`` (post hoc ablation, PLAN_ABLATION.md section 8, 2026-12-11): which of the blocks in :data:`PARTS` are
     printed after the identity line, which is always printed. The default prints all three and is the text of the
     official runs, byte for byte (tools/ablation_text_check.py); a block left out takes the blank line before it along.
-    No block is reworded.
+    No block is reworded. :data:`CALL_RULE` among the parts (arm S, post hoc rerun 2026-12-18) adds the call-rule
+    sentence after the call line and nothing else.
     """
-    unknown = [part for part in parts if part not in PARTS]
+    unknown = [part for part in parts if part not in PARTS and part != CALL_RULE]
     if unknown:
-        raise ValueError(f"reading parts {unknown}: use some of {PARTS}")
+        raise ValueError(f"reading parts {unknown}: use some of {PARTS} and {CALL_RULE!r}")
     window = f"{_clock(cutoff - 30)}-{_clock(cutoff)} after ICU admission"
     if not result:
         return (f"**{card()['name']}**\n\nNo reading for the half hour "
@@ -262,8 +269,13 @@ def render(result: Optional[dict], cutoff: int, parts: tuple = PARTS) -> str:
                f"deteriorating {p['det']:.2f} · stable {p['stable']:.2f} · improving {p['imp']:.2f}."),
         ]
         if result.get("call"):
-            # call_rule_text is empty for the official model's result (PLAN_ABLATION.md 11.6): kept as run.
-            lines.append(f"Its call for this half hour: **{result['call']}**." + call_rule_text(model))
+            # call_rule_text is empty for the official model's result (PLAN_ABLATION.md 11.6): kept as run. With the
+            # part CALL_RULE (arm S, post hoc 2026-12-18) it gets the card's call rule and class weights, as decided
+            # on 2026-12-07; the model entry of the result itself is not changed (the run record keeps it as run).
+            rule = (call_rule_text({**model, "call_rule": card().get("call_rule"),
+                                    "class_weights": card().get("class_weights")})
+                    if CALL_RULE in parts else call_rule_text(model))
+            lines.append(f"Its call for this half hour: **{result['call']}**." + rule)
         if result.get("history"):
             lines.append("Its calls for the half hours before: "
                          + " · ".join(f"{h['window']} {h['call']}" for h in result["history"]) + ".")
