@@ -7,6 +7,7 @@ at --cutoff (status_assessment), with nobody on the line and the record cut at t
     python src/runs/run_mimic.py <icustay_id> --cutoff 510 --arm R    # ablation: its reading without the explanation
     python src/runs/run_mimic.py <icustay_id> --cutoff 510 --arm E    # ablation: its explanation only
     python src/runs/run_mimic.py <icustay_id> --cutoff 510 --arm S    # post hoc rerun: arm B with the call-rule sentence
+    python src/runs/run_mimic.py <icustay_id> --cutoff 510 --arm Q    # post hoc: arm R with the call-rule sentence
 
 Fixed, as the thesis describes the runs: the time boundary of the status task (``status_assessment.STATUS_MODE``,
 storage time enforced, no grace), the 30-minute window, 10 replies without a tool call and 30 tool calls before the
@@ -70,6 +71,9 @@ READINGS = {
     # the call-rule sentence after the call (mimic_vitals_model.CALL_RULE), which no official reading carried. Nothing
     # else differs from arm B: same blocks, same announcing sentence, same tools and prompts.
     "S": (("reading", "explanation", "trust", "call_rule"), ANNOUNCE_ALL),
+    # Post hoc (2026-12-19): arm R with the same call-rule sentence, so that the ablation can be set beside arm S
+    # (R is to B as Q is to S). Nothing else differs from arm R. E carries no call, so it needs no such twin.
+    "Q": (("reading", "trust", "call_rule"), ANNOUNCE_READING),
 }
 #: arm letter -> the blocks of the reading it is shown
 READING_PARTS = {arm: parts for arm, (parts, _) in READINGS.items()}
@@ -116,7 +120,8 @@ def model_shown(stay_id: int, clock, context, arm: str = "B") -> str:
     shown); nothing of the log reaches the agent.
 
     Arm S (post hoc rerun, 2026-12-18): arm B's text with the call-rule sentence after the call line, as decided on
-    2026-12-07; the official arm B never carried it (PLAN_ABLATION.md 11.6).
+    2026-12-07; the official arm B never carried it (PLAN_ABLATION.md 11.6). Arm Q (post hoc, 2026-12-19): arm R's
+    text with the same sentence.
 
     Status-v22 (2026-12-08): offered as a tool, MedGemma 2 read it in about
     half of the arm-B validation runs, mostly as one of its last reads, whether it stood last (2026-12-07) or first

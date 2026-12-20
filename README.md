@@ -48,22 +48,34 @@ Each folder has its own README with a file-by-file table. Every script states it
 | Leakage and parity checks | `agent/tools/leakage_audit.py`, `canary_test.py`, `oracle_parity_check.py`, `oracle_text_parity_check.py`, `lgbm_input_parity_check.py`; recorded results in `agent/checks/` |
 | Results | `results/official_analysis.py`, `results/Results_Figures.ipynb`, post hoc analyses `results/posthoc_*.py` |
 
-Appendix G of the thesis lists the versions, seeds and serving settings of the LLMs. The protocol of the freeze and
-of every later (post hoc) step is `oracle/protocol/bsc_freeze_2026-12-08.md`.
+Appendix F of the thesis lists the versions and seeds, Table 8 in Appendix B the serving settings of the agent's LLMs.
+The protocol of the freeze and of every later (post hoc) step is `oracle/protocol/bsc_freeze_2026-12-08.md`. The
+protocol and the code comments refer to the appendices, tables and figures of the thesis as they were numbered on the
+day of writing.
+
+**Names of the agents.** The thesis names the agents, the code and the protocol name the arms (`--arms`):
+
+| thesis | what the agent is given | arm | runs (`<llm>`: `qwen4`, `medgemma2`) |
+|---|---|---|---|
+| Agent A | the record alone | A | `official_v2_<llm>` |
+| Agent B | the whole LightGBM output with the handover | S | `callrule_v1_<llm>` |
+| Agent P | the prediction without the SHAP explanation | Q | `ablation_v3_<llm>` |
+| Agent E | the SHAP explanation only | E | `ablation_v2_qwen4`, `ablation_v1_medgemma2` |
+| first runs of Agents B and P, without the sentence on the model's call | as B and P | B, R | `official_v2_<llm>`; `ablation_v2_qwen4`, `ablation_v1_medgemma2` |
 
 ## Versions in this repository
 
 | tag | what it is |
 |---|---|
 | `bsc-freeze-2026-12-08` | The code at the freeze, before the test labels were unsealed (development repository: commit `ddfa261`) |
-| `bsc-submission` | The code as submitted: the freeze plus what was added after the unsealing (the post hoc analyses, the ablation of the model's reading, the rerun of arm B, the physician check) |
+| `bsc-submission` | The code as submitted: the freeze plus what was added after the unsealing (the post hoc analyses, the ablation of the model's reading, the reruns of arms B and R with the sentence on the call, the second runs of both agents, the physician check) |
 
 The pre-specified analysis, `results/official_analysis.py`, was committed after the freeze and before the unsealing
 (development repository: tag `bsc-analysis-2026-12-09`, commit `a9952ef`, SHA-256 `723f006e…` as recorded in the
 protocol). Its code is in `bsc-submission` unchanged; two of its comments were edited for publication (see below), so
 the published file has a different hash.
 
-Other tags and commits named in the protocol (for example `bsc-callrule-2026-12-18`) belong to the development
+Other tags and commits named in the protocol (for example `bsc-callrule-2026-12-19`) belong to the development
 repository.
 
 The thesis was developed in a private repository. This public repository was created for the submission without that
@@ -145,14 +157,21 @@ in its usage line (usually the repository root or `agent/`).
    `official_v2_<llm>_repeat`. The p90 sensitivity run is arm A only: `MIRA_AVAILABILITY_QUANTILE=p90` with
    `--first 60 --arms A`.
 
-   Two sets of runs were added after the unsealing, with the same settings as the official runs of each LLM:
+   These runs were added after the unsealing, with the settings of the official runs of each LLM unless noted:
    - **The rerun of arm B** (`--arms S --outdir callrule_v1_<llm>`). A code error had left one sentence, on how the
      model makes its call, out of the reading in the official arm B. Arm S is arm B with that sentence. In the thesis,
-     Agent A is the official arm A and Agent B is arm S; the official arm B is reported in the appendix.
-   - **The ablation of the model's reading** (`--arms RE`). Arm R gets the reading without the explanation (Agent P in
-     the thesis), arm E the explanation only. Folders: `ablation_v2_qwen4` and `ablation_v1_medgemma2`.
+     Agent A is the official arm A and Agent B is arm S; the official arm B is reported in Appendix B.
+   - **The ablation of the model's reading.** Arm E gets the explanation only and arm R the reading without the
+     explanation (`--arms RE`, folders `ablation_v2_qwen4` and `ablation_v1_medgemma2`; `ablation_v1_qwen4` is
+     Qwen4's first round, which planned at the default reasoning effort). Arm Q is arm R with the sentence on the call
+     (`--arms Q --outdir ablation_v3_<llm>`) and is Agent P in the thesis.
+   - **The second runs of both agents** on 120 windows of 40 patients. The 20 Oracle-retest patients: arm A from the
+     official repeat (`official_v2_<llm>_repeat`), arm S in `callrule_v1_<llm>_repeat`. Twenty further patients in a random order: arms A
+     and S in `repeat_ext_v1_<llm>`. `results/posthoc_repeat_extended.py --order` writes this order, and
+     `--only-list 1 2` prints the windows for `--only`.
 
-   `tools/ablation_text_check.py` and `tools/callrule_payload_check.py` check what these arms are sent.
+   `tools/ablation_text_check.py`, `tools/callrule_payload_check.py` and `checks/payload_replay_check_2026-12-19.py`
+   check what these arms are sent.
 8. **Leakage and parity checks**, from `agent/`, with `.venv-wfdb/bin/python`: `tools/leakage_audit.py`,
    `tools/canary_test.py`, `tools/oracle_parity_check.py`, `tools/oracle_text_parity_check.py` and
    `tools/lgbm_input_parity_check.py`. The run records are checked with `checks/clock_audit_run_records_2026-12-09.py`.
@@ -160,7 +179,9 @@ in its usage line (usually the repository root or `agent/`).
 9. **Analysis.** `agent/.venv-wfdb/bin/python results/official_analysis.py --unseal` computes the pre-specified
    results; it refuses test folders without `--unseal`. `results/posthoc_callrule_analysis.py --after-last-run` runs
    the same analysis with arm S as Agent B, and `results/posthoc_callrule_dependents.py --after-last-run` repeats the
-   further analyses that rest on Agent B. The post hoc analyses are `results/posthoc_*.py`; each one names its
+   further analyses that rest on Agent B. `results/posthoc_ablation_callrule.py --after-last-run` gives the ablation
+   with Agents A, B, P and E as in the thesis, and `results/posthoc_repeat_extended.py --after-last-run` the two runs
+   of each agent on 40 patients. The post hoc analyses are `results/posthoc_*.py`; each one names its
    protocol row. `results/Results_Figures.ipynb` draws the figures.
 10. **Physician check of the Oracle.** `oracle/bin/build_oracle_validation.py` draws the set,
     `oracle/tools/label_review_gui.py` opens the console, `oracle/tools/export_console_html.py` writes it as a
@@ -194,7 +215,9 @@ The published trees differ from the development repository only in these points:
   - eleven development scripts that no step above uses (pilots, comparisons of development runs, a superseded table
     script and an earlier physician tool);
   - `results/posthoc_callrule_vs_b.py`, an internal check that the protocol names and the thesis does not report, and
-    its values.
+    its values;
+  - `oracle/protocol/repeat_extension_2026-12-19.json`, the patient order of the second runs, because an alias tells
+    the outcome and the length of stay of a patient.
 - **Notebooks:** outputs are cleared, because the notebooks print patient-level rows while they run.
 - **Paths:** absolute local paths are replaced by the environment variables above (with the author's layout as the
   default) or by paths relative to the repository.
@@ -212,7 +235,8 @@ The published trees differ from the development repository only in these points:
 These edits touch comments, docstrings, file paths and a few printed texts (help texts, a note written into a run
 manifest, one caption of the review console). No computation is changed. Files with edited text have hashes that
 differ from those of the development commits. `results/posthoc_callrule_analysis.py` checks the hash of
-`results/official_analysis.py`; the published copy accepts the hash of the published file as well.
+`results/official_analysis.py`, and `results/posthoc_ablation_callrule.py` that of `results/posthoc_ablation.py`; the
+published copies accept the hash of the published file as well.
 
 ## Licence
 

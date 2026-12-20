@@ -397,6 +397,29 @@ async def main() -> None:
            and logged[0]["data"]["shown"] == "with the handoff"
            and logged[0]["output"] == shown[0]["output"].replace(call_line, call_line + sentence, 1),
            str(len(logged)))
+    # 5f. (2026-12-19) Arm Q: arm R with the same sentence, for the ablation beside arm S. Every request of Q is arm R's
+    #     with the sentence after the call line, and nothing else differs.
+    runs = {}
+    for arm in ("R", "Q"):
+        runs[arm] = await scenario(f"arm {arm}, as arm S", [
+            _msg(tool_calls=[_call("Plan", {"current_understanding": "test"})]), _msg(content="1. Read Background."),
+            _msg(tool_calls=[_call("Background", {})]), _msg(tool_calls=[_call(FINISH, partial_finish)]),
+            _msg(tool_calls=[_call(FINISH, FINISH_ARGS)])], finish_when_forced, arm=arm)
+    (rr, sr), (rq, sq) = runs["R"], runs["Q"]
+    plain = lambda c: json.dumps({k: v for k, v in c.items()}, sort_keys=True, ensure_ascii=False, default=repr)
+    counts = [plain(c).count(sentence.strip()) for c in sq.calls]
+    expect(f"arm Q: each of its {len(sq.calls)} requests carries the sentence once, arm R's none; a planning call among them",
+           counts and all(k == 1 for k in counts) and not any(sentence.strip() in plain(c) for c in sr.calls)
+           and any(c.get("label") == "planning" for c in sq.calls), str(counts))
+    expect("arm Q: every request is arm R's once the sentence is taken out (messages, tools, settings)",
+           len(sq.calls) == len(sr.calls)
+           and all(plain(q).replace(sentence, "") == plain(c) for q, c in zip(sq.calls, sr.calls)))
+    logged = [e for e in rq["tool_log"] if e["tool"] == "DeteriorationModel"]
+    expect("arm Q: its blocks recorded, no signal line, the model's whole result in the record as run",
+           rq["metadata"]["reading_parts"] == ["reading", "trust", "call_rule"] == list(run_mimic.READING_PARTS["Q"])
+           and rq["metadata"]["arm"] == "Q" and len(logged) == 1 and logged[0]["data"] == b_result
+           and not signal_line.findall(next(m["content"] for m in rq["conversation"]["icu_physician"]
+                                            if m.get("role") == "user")), str(rq["metadata"].get("reading_parts")))
     try:
         mimic_vitals_model.render(b_result, CUTOFF, ("reading", "nonsense"))
         refused = False

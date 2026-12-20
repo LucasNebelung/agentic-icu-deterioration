@@ -39,6 +39,9 @@ against the official arm-B record of the same window in --b-records (its opening
 the call line), every arm-A record (no _arm suffix) against the official arm-A record (the same opening, system prompt
 and tools, no reading).
 --b-records must then be the official folder of the same LLM (official_v2_qwen4 or official_v2_medgemma2).
+
+Arm Q (post hoc, 2026-12-19): arm R with the call-rule sentence. Both modes hold its opening to arm R's expectation
+with the sentence after the call line.
 """
 
 from __future__ import annotations
@@ -69,18 +72,19 @@ INTRO_HEAD = "\n\nDecision support: the deterioration model's reading of this ha
 TASK_HEAD = "\n\nYou are taking over this patient's care now."
 FROZEN_SENTENCE = ("It returns its probabilities, its call for this half hour and the three before, the signals that "
                    "moved it most, and how well it did on patients it never saw.")
-SENTENCE = {"R": ("It returns its probabilities, its call for this half hour and the three before, and how well it "
-                  "did on patients it never saw."),
+SENTENCE = {**dict.fromkeys(("R", "Q"), ("It returns its probabilities, its call for this half hour and the three before, and how well it "
+                  "did on patients it never saw.")),
             "E": "It returns the signals that moved it most."}
 #: The four blocks of the reading (2.1), told apart by how each starts.
 BLOCK_STARTS = (("identity", "**LightGBM deterioration model** (a LightGBM on "),
                 ("reading", "Its probabilities for the half hour "),
                 ("explanation", "What moved it most (SHAP, "),
                 ("trust", "How far to trust it: "))
-KEEP = {"R": ("identity", "reading", "trust"), "E": ("identity", "explanation")}
+KEEP = {"R": ("identity", "reading", "trust"), "E": ("identity", "explanation"),
+        "Q": ("identity", "reading", "trust")}
 #: What a run record of the arm names as its reading_parts.
 RECORDED_PARTS = {"R": ["reading", "trust"], "E": ["explanation"],
-                  "S": ["reading", "explanation", "trust", "call_rule"]}
+                  "S": ["reading", "explanation", "trust", "call_rule"], "Q": ["reading", "trust", "call_rule"]}
 #: Arm S (post hoc rerun, 2026-12-18): the sentence decided on 2026-12-07, written out here from
 #: the decision (PLAN_ABLATION.md 11.6), not taken from mimic_vitals_model.call_rule_text: a second route. It follows
 #: the call line, in the same line.
@@ -95,11 +99,11 @@ HISTORY_LINE = "calls for the half hours"      # of LEAK_E; the one line of the 
 assert HISTORY_LINE in LEAK_E
 SIGNAL_LINE = re.compile(r"^- .+ [+-]\d+\.\d\d, towards (deteriorating|stable|not deteriorating)"
                          r"(\. Largest part: .+\.| \(largest part: .+\))$", re.M)
-ARMS = ("A", "B", "R", "E", "S")
+ARMS = ("A", "B", "R", "E", "S", "Q")
 #: The arms stored mode checks (arm B is the reference, never checked against itself).
-STORED_ARMS = ("R", "E", "S", "A")
+STORED_ARMS = ("R", "E", "S", "Q", "A")
 #: Signal lines per opening: the explanation's four in every arm shown it.
-SIGNALS_WANT = {"A": 0, "B": 4, "R": 0, "E": 4, "S": 4}
+SIGNALS_WANT = {"A": 0, "B": 4, "R": 0, "E": 4, "S": 4, "Q": 0}
 
 
 def block_kind(block: str):
@@ -120,7 +124,8 @@ def split_opening(opening: str):
 
 
 def expected_opening(stored_b: str, arm: str) -> str:
-    """Arm R or E's opening, cut out of the stored arm-B one (string operations only)."""
+    """Arm R or E's opening, cut out of the stored arm-B one (string operations only); arm Q's (2026-12-19) is arm
+    R's, to which the caller adds the call-rule sentence (with_call_rule)."""
     handoff, intro, blocks, kinds, task = split_opening(stored_b)
     assert intro.count(FROZEN_SENTENCE) == 1, f"the announcing sentence {intro.count(FROZEN_SENTENCE)} times"
     intro = intro.replace(FROZEN_SENTENCE, SENTENCE[arm])
@@ -250,13 +255,25 @@ def check_window(job):
             rebuilt["S"]["metadata"].get("reading_parts") == RECORDED_PARTS["S"]
             and rebuilt["S"]["metadata"].get("deterioration_model_given") == "shown with the handoff"
             and bool(rebuilt["S"]["metadata"].get("deterioration_model_table")))
+        # arm Q (post hoc, 2026-12-19) against the stored arm-B opening cut to arm R's blocks, with the sentence
+        compare("Q opening == expectation from the official B opening (arm R's) with the call-rule sentence",
+                with_call_rule(expected_opening(stored_open["B"], "Q")), opening["Q"])
+        ok["Q opening == R opening with the call-rule sentence"] = opening["Q"] == with_call_rule(opening["R"])
+        log = _model_entries(rebuilt["Q"])
+        ok["Q: tool log keeps the model's whole result as run, shown with the handoff"] = (
+            len(log) == 1 and log[0]["data"] == stored_b_log[0]["data"]
+            and log[0]["data"].get("shown") == "with the handoff" and log[0]["output"] in opening["Q"])
+        ok["Q: run record holds reading_parts and the model table"] = (
+            rebuilt["Q"]["metadata"].get("reading_parts") == RECORDED_PARTS["Q"]
+            and rebuilt["Q"]["metadata"].get("deterioration_model_given") == "shown with the handoff"
+            and bool(rebuilt["Q"]["metadata"].get("deterioration_model_table")))
         has_call = bool(stored_b_log[0]["data"].get("call"))
         out["no_call"] = not has_call
-        ok["S: the call-rule sentence stands once where the model gives a call; no other arm holds it"] = (
-            opening["S"].count(CALL_RULE_SENTENCE) == (1 if has_call else 0)
-            and not any(CALL_RULE_SENTENCE.strip() in opening[arm] for arm in ARMS if arm != "S"))
+        ok["S and Q: the call-rule sentence stands once where the model gives a call; no other arm holds it"] = (
+            all(opening[arm].count(CALL_RULE_SENTENCE) == (1 if has_call else 0) for arm in ("S", "Q"))
+            and not any(CALL_RULE_SENTENCE.strip() in opening[arm] for arm in ARMS if arm not in ("S", "Q")))
         # leaks, signal lines
-        for arm, words in (("E", LEAK_E), ("R", LEAK_R), ("A", LEAK_E + LEAK_R)):
+        for arm, words in (("E", LEAK_E), ("R", LEAK_R), ("Q", LEAK_R), ("A", LEAK_E + LEAK_R)):
             out["leaks"][arm] = [w for w in words if w in opening[arm]]
         # B must hold every one; the line of the earlier calls only where the model's result lists earlier half hours
         # (a stay's first half hour has none)
@@ -265,20 +282,20 @@ def check_window(job):
             out["leaks"][arm] = [w for w in LEAK_E + LEAK_R if w not in opening[arm]
                                  and (w != HISTORY_LINE or has_history)]
         out["no_history"] = not has_history
-        ok["B, R and S: the line of the earlier calls stands exactly where the result lists earlier half hours"] = all(
-            (HISTORY_LINE in opening[arm]) == has_history for arm in ("B", "R", "S"))
+        ok["B, R, S and Q: the line of the earlier calls stands exactly where the result lists earlier half hours"] = all(
+            (HISTORY_LINE in opening[arm]) == has_history for arm in ("B", "R", "S", "Q"))
         out["signals"] = {arm: len(SIGNAL_LINE.findall(opening[arm])) for arm in ARMS}
         # the system prompt and the tools sent: one for all arms, and the official ones
-        ok["system prompt: the same in A, B, R, E, S"] = len(set(system.values())) == 1
+        ok["system prompt: the same in A, B, R, E, S, Q"] = len(set(system.values())) == 1
         ok["system prompt: == official A and official B"] = system["A"] == stored_sys["A"] == stored_sys["B"]
         tools = {arm: json.dumps(first[arm]["tools"], sort_keys=True) for arm in ARMS}
-        ok["tool schemas sent: the same in A, B, R, E, S"] = len(set(tools.values())) == 1
+        ok["tool schemas sent: the same in A, B, R, E, S, Q"] = len(set(tools.values())) == 1
         ok["tools offered: == official A and B"] = all(
             rebuilt[arm]["metadata"]["tools_offered"] == stored[s]["metadata"]["tools_offered"]
             for arm in ARMS for s in ("A", "B"))
         ok["no DeteriorationModel among the tools sent"] = not any("DeteriorationModel" in t for t in tools.values())
         if wanted_example:
-            out["example"] = {arm: reading_section(opening[arm]) for arm in ("B", "R", "E", "S")}
+            out["example"] = {arm: reading_section(opening[arm]) for arm in ("B", "R", "E", "S", "Q")}
     except Exception as exc:  # noqa: BLE001 - counted and reported
         out["error"] = f"{type(exc).__name__}: {exc}"
     return out
@@ -313,8 +330,8 @@ def check_stored(folder: Path, b_folder: Path, expect: int | None = None, want_a
                 f"tools offered == official arm {ref}'s": meta.get("tools_offered")
                                                          == b_record["metadata"].get("tools_offered"),
                 f"signal lines ({SIGNALS_WANT[arm]})": len(SIGNAL_LINE.findall(got)) == SIGNALS_WANT[arm],
-                "no call-rule sentence" if arm != "S" else "the call-rule sentence once where there is a call":
-                    got.count(CALL_RULE_SENTENCE) == (1 if arm == "S" and b_log and b_log[0]["data"].get("call")
+                "no call-rule sentence" if arm not in ("S", "Q") else "the call-rule sentence once where there is a call":
+                    got.count(CALL_RULE_SENTENCE) == (1 if arm in ("S", "Q") and b_log and b_log[0]["data"].get("call")
                                                       else 0),
             }
             if arm == "A":
@@ -333,6 +350,8 @@ def check_stored(folder: Path, b_folder: Path, expect: int | None = None, want_a
                 else:
                     leak = [w for w in (LEAK_E if arm == "E" else LEAK_R) if w in got]
                     want_open, leak_name, want_log = expected_opening(b_open, arm), "no leak", None
+                    if arm == "Q":              # arm R's expectation with the call-rule sentence (2026-12-19)
+                        want_open = with_call_rule(want_open)
                 checks = {
                     f"opening == expectation from the arm-B opening": got == want_open,
                     leak_name: not leak,
@@ -416,9 +435,10 @@ def main() -> None:
     import run_mimic
     assert run_mimic.READING_PARTS == {"B": mimic_vitals_model.PARTS, "R": ("reading", "trust"),
                                        "E": ("explanation",),
-                                       "S": (*mimic_vitals_model.PARTS, mimic_vitals_model.CALL_RULE)}, \
+                                       "S": (*mimic_vitals_model.PARTS, mimic_vitals_model.CALL_RULE),
+                                       "Q": ("reading", "trust", mimic_vitals_model.CALL_RULE)}, \
         run_mimic.READING_PARTS
-    assert list(run_mimic.READING_PARTS["S"]) == RECORDED_PARTS["S"]
+    assert all(list(run_mimic.READING_PARTS[arm]) == RECORDED_PARTS[arm] for arm in ("S", "Q"))
 
     jobs = windows()
     total, patients = len(jobs), len({j[0] for j in jobs})
@@ -463,7 +483,7 @@ def main() -> None:
                              + (f": first difference at character {diff['offset']} (expected length "
                                 f"{diff['len_expected']}, got {diff['len_got']})" if diff else ""))
     lines += ["", "## Leaks (openings holding a forbidden string)", ""]
-    for arm, words, rule in (("E", LEAK_E, "none of"), ("R", LEAK_R, "none of"),
+    for arm, words, rule in (("E", LEAK_E, "none of"), ("R", LEAK_R, "none of"), ("Q", LEAK_R, "none of"),
                              ("A", LEAK_E + LEAK_R, "control: none of"),
                              ("B", LEAK_E + LEAK_R, "control: B lacking one of; the line of the earlier calls is "
                                                     "expected only where the result lists earlier half hours;"),
@@ -472,7 +492,7 @@ def main() -> None:
         counts = Counter(w for r in results for w in r["leaks"].get(arm, []))
         lines.append(f"- {arm} ({rule} {', '.join(repr(w) for w in words)}): {len(hit)} of {n}"
                      + (f"  {dict(counts)}" if counts else ""))
-        if hit and arm in ("E", "R", "A"):
+        if hit and arm in ("E", "R", "Q", "A"):
             failed = True
             lines += [f"    - {r['alias']} stay {r['stay']} t={r['cutoff']}: {r['leaks'][arm]}" for r in hit[:5]]
         if hit and arm in ("B", "S"):
@@ -497,7 +517,7 @@ def main() -> None:
     shown = next((r for r in results if r["example"]), None)
     if shown:
         print(f"--- example ({shown['alias']}, stay {shown['stay']}, t={shown['cutoff']}; stdout only) ---")
-        for arm in ("R", "E", "S"):
+        for arm in ("R", "E", "S", "Q"):
             print(f"\n[arm {arm}: the reading section of the opening]\n{shown['example'][arm]}")
     if n == total:
         log = CHECKS / f"ablation_text_check_{date.today()}.log"

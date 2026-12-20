@@ -38,9 +38,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "results"))
 FROZEN = REPO / "results/official_analysis.py"
-FROZEN_SHA256 = {"723f006ebdfa1742084e4b6e4a4a414e1158e1bd28612d998d39a1614edafe6f",   # development file
-                 "bf2e1e79b4be7567a8ca3bc957ebf04db8ad1667d429f36bb7494847da04c7a5"}   # published file (comments edited)
-if hashlib.sha256(FROZEN.read_bytes()).hexdigest() not in FROZEN_SHA256:
+KNOWN_SHA256 = {"723f006ebdfa1742084e4b6e4a4a414e1158e1bd28612d998d39a1614edafe6f",   # development file
+                "bf2e1e79b4be7567a8ca3bc957ebf04db8ad1667d429f36bb7494847da04c7a5"}   # published file (comments edited)
+FROZEN_SHA256 = hashlib.sha256(FROZEN.read_bytes()).hexdigest()
+if FROZEN_SHA256 not in KNOWN_SHA256:
     raise SystemExit(f"CHECK FAILED: {FROZEN} is not the frozen script (sha256 differs)")
 import official_analysis as OA  # noqa: E402   the frozen script: imported, never edited
 
