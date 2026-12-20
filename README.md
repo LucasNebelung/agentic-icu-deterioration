@@ -181,8 +181,10 @@ in its usage line (usually the repository root or `agent/`).
    the same analysis with arm S as Agent B, and `results/posthoc_callrule_dependents.py --after-last-run` repeats the
    further analyses that rest on Agent B. `results/posthoc_ablation_callrule.py --after-last-run` gives the ablation
    with Agents A, B, P and E as in the thesis, and `results/posthoc_repeat_extended.py --after-last-run` the two runs
-   of each agent on 40 patients. The post hoc analyses are `results/posthoc_*.py`; each one names its
-   protocol row. `results/Results_Figures.ipynb` draws the figures.
+   of each agent on 40 patients. Three scripts give tables of the appendix in full: `results/posthoc_effort_comparison.py`
+   (Figure 10 and Table 13), `results/posthoc_llm_profile_arms.py` (Table 14) and `results/posthoc_label_checks.py`
+   (Table 22). The post hoc analyses are `results/posthoc_*.py`, and the protocol has a row for each.
+   `results/Results_Figures.ipynb` draws the figures.
 10. **Physician check of the Oracle.** `oracle/bin/build_oracle_validation.py` draws the set,
     `oracle/tools/label_review_gui.py` opens the console, `oracle/tools/export_console_html.py` writes it as a
     single HTML file, and `oracle/tools/summarise_reviews.py` computes the agreement.
